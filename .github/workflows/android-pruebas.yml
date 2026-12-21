@@ -1,0 +1,112 @@
+name: APK de pruebas
+
+# Cada cambio en develop genera «ZaraMapa Pruebas», la abre en un Android simulado y, si arranca, la publica en
+# https://github.com/TechECS/zaramapa-app/releases/tag/pruebas (siempre en la misma dirección).
+# Desde Actions → Run workflow se puede hacer lo mismo con otra rama: se prueba, pero no se publica.
+on:
+  push:
+    branches: [develop]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      APP_ENTORNO: pruebas
+      APP_COMPILACION: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - run: npm ci
+      - run: npm test
+      - name: Crear el proyecto de Android
+        run: npx expo prebuild --platform android --no-install
+      - name: Compilar
+        working-directory: android
+        # x86_64 es solo para el Android simulado, pero así se prueba el mismo archivo que se publica
+        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64 --console=plain
+      - run: mv android/app/build/outputs/apk/release/app-release.apk zaramapa-pruebas.apk && ls -lh zaramapa-pruebas.apk
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: apk
+          path: zaramapa-pruebas.apk
+          retention-days: 14
+
+  probar:
+    needs: compilar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Servicios de los que depende la app
+        run: node scripts/ci/comprobar-fuentes.mjs
+      - name: Descargar el APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download ${{ github.run_id }} --name apk
+      - name: Permitir la aceleración del emulador
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Abrir la app y recorrerla
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash scripts/ci/recorrer-app.sh zaramapa-pruebas.apk
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: capturas
+          path: capturas
+          retention-days: 14
+
+  publicar:
+    if: github.ref == 'refs/heads/develop'
+    needs: probar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Publicar en la versión «pruebas»
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMERO: ${{ github.run_number }}
+        run: |
+          gh run download ${{ github.run_id }} --name apk
+          {
+            echo "Compilación $NUMERO, hecha desde \`${GITHUB_SHA::7}\`."
+            echo
+            echo "Descarga **zaramapa-pruebas.apk** en un Android 7 o posterior y ábrelo. Android pedirá permiso para instalar aplicaciones de esta fuente."
+          } > notas.md
+          git tag --force pruebas "$GITHUB_SHA"
+          git push --force origin refs/tags/pruebas
+          gh release view pruebas > /dev/null 2>&1 \
+            || gh release create pruebas --prerelease --title "ZaraMapa Pruebas" --notes-file notas.md
+          gh release upload pruebas zaramapa-pruebas.apk --clobber
+          gh release edit pruebas --prerelease --title "ZaraMapa Pruebas ($NUMERO)" --notes-file notas.md
