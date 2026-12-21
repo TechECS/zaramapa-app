@@ -1,0 +1,23 @@
+{
+  "nota": "Copias de TechECS/ZaraMapa y TechECS/zaramapa-marca: no se editan aquí.",
+  "archivos": {
+    "src/compartido/web/bizi.js": "46f44095c95665d28181a90355b9bd7fe09c702792e7700941c9467437aa596d",
+    "src/compartido/web/camaras.js": "a8849a392ccf671865351764730e842ed6416830969d2cba9b56697618c495be",
+    "src/compartido/web/cercanias.js": "654cb1167f8253a2b6cd38db56988efa81fcaf43fd8f19683920fcf60005b9b3",
+    "src/compartido/web/farmacias.js": "5b977c8de7e8ae060a3feb73ef2e6237762837ac43f99e36e739fbbf2c5fd6e2",
+    "src/compartido/web/gasolineras.js": "b6d78271a398d8c0f673a40f1f4375c326343ffcc39e7470ebdad3f5ed75709d",
+    "src/compartido/web/incidencias.js": "918284f0724ac902d36ccf36b1af5c8a2fd89156dedc5a21fd87bfc3db94c5b2",
+    "src/compartido/web/transporte.js": "c930d6eb1b1481eb09189106e7507d12fbae79c2281f8232f2ea059d534bdfed",
+    "src/marca/fuentes/BricolageGrotesque_48pt-Bold.ttf": "b5ca667e789d9e2c74d4f292ae21635c993900315f0b45ed39de0f6bb2477c86",
+    "src/marca/fuentes/BricolageGrotesque_48pt-ExtraBold.ttf": "4fc737d61d0fffc2949e049f204ec802228754a9b184921043b0f445d91dec80",
+    "src/marca/fuentes/Inter_24pt-Regular.ttf": "d2a4911506ea4e124a47ca044e5e79f671ddf8f1a55f1ab9a56c58d088124b63",
+    "src/marca/fuentes/Inter_24pt-SemiBold.ttf": "10238d4c2f85914e3899177426840bde80b078a612903066cf5c9afd17dbf023",
+    "src/marca/fuentes/Inter_24pt-Bold.ttf": "9a2a0b55e203727936212904dedea502e678ba0d6c27851cab1f5eec3d23ef98",
+    "src/marca/fuentes/OFL-BricolageGrotesque.txt": "0e4f4eb8534bc66a76aca13dd19c1f9731b2008866b29ccff182b764649df9b4",
+    "src/marca/fuentes/OFL-Inter.txt": "40dfe0003dcd0bbde5a51ef5df205076e0e2921bd3ba190dae4ef783d74f919b",
+    "src/marca/iconos.js": "ccd40964bd2f2d1461c954ef1d5b4561af0c5481474df69a59aefaa258ade6da",
+    "src/marca/tokens.css": "650a8f16052ac794e4dc9be93511f060c82df6155613a4feaa2bc8656573df9c",
+    "assets/marca/logo-blanco.svg": "f93e72d77f484dfe138d9edc7041c6a8283c14ac69019a237c13d7e100c06ae9",
+    "assets/marca/simbolo.svg": "e4cf3eefa89166526a7e008608940ca58a98dc84665c91a1843b44aebe4cd8dc"
+  }
+}
