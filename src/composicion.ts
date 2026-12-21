@@ -1,0 +1,60 @@
+// Único sitio donde se eligen las implementaciones. El resto del código recibe lo que necesita ya montado.
+import { CatalogoCapas } from "./aplicacion/catalogoCapas";
+import { GestorCapas } from "./aplicacion/gestorCapas";
+import type { RepositorioContenido, ServicioUbicacion } from "./aplicacion/puertos";
+import { AlmacenDispositivo } from "./datos/almacenDispositivo";
+import { capaBizi } from "./datos/capas/bizi";
+import { capaCamaras } from "./datos/capas/camaras";
+import { capaCercanias } from "./datos/capas/cercanias";
+import { capaFarmacias } from "./datos/capas/farmacias";
+import { capaGasolineras } from "./datos/capas/gasolineras";
+import { capaIncidencias } from "./datos/capas/incidencias";
+import {
+  capaAparcabicis,
+  capaCargaDescarga,
+  capaMotos,
+  capaParkings,
+  capaRecarga,
+  capaTaxis,
+} from "./datos/capas/puntosFijos";
+import { capaBus, capaTranvia } from "./datos/capas/transporteUrbano";
+import { ClienteFetch } from "./datos/clienteHttp";
+import { ContenidoWeb } from "./datos/contenidoWeb";
+import { UbicacionDispositivo } from "./datos/ubicacionDispositivo";
+
+export interface Servicios {
+  catalogo: CatalogoCapas;
+  gestor: GestorCapas;
+  ubicacion: ServicioUbicacion;
+  contenido: RepositorioContenido;
+}
+
+/** Orden en el que salen en «Capas». */
+const CAPAS = [
+  capaGasolineras,
+  capaIncidencias,
+  capaParkings,
+  capaRecarga,
+  capaCargaDescarga,
+  capaCamaras,
+  capaMotos,
+  capaAparcabicis,
+  capaBizi,
+  capaBus,
+  capaTranvia,
+  capaCercanias,
+  capaTaxis,
+  capaFarmacias,
+];
+const CAPAS_INICIALES = ["gasolineras", "bizi"];
+
+export function crearServicios(): Servicios {
+  const http = new ClienteFetch();
+  const catalogo = new CatalogoCapas(CAPAS.map((crear) => crear(http)));
+  return {
+    catalogo,
+    gestor: new GestorCapas(catalogo, new AlmacenDispositivo(), CAPAS_INICIALES),
+    ubicacion: new UbicacionDispositivo(),
+    contenido: new ContenidoWeb(http),
+  };
+}
