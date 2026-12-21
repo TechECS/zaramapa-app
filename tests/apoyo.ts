@@ -1,0 +1,56 @@
+import type { Almacen, ClienteHttp } from "../src/aplicacion/puertos";
+import type { Capa, Elemento } from "../src/dominio/capa";
+
+/** Responde lo que corresponda a la primera clave que aparezca en la dirección. */
+export function httpFalso(
+  respuestas: Record<string, unknown>,
+): ClienteHttp & { pedidas: string[] } {
+  const pedidas: string[] = [];
+  return {
+    pedidas,
+    async json<T>(url: string): Promise<T> {
+      pedidas.push(url);
+      const clave = Object.keys(respuestas).find((c) => url.includes(c));
+      const respuesta =
+        clave === undefined ? new Error("el servidor respondió 404") : respuestas[clave];
+      if (respuesta instanceof Error) throw respuesta;
+      return respuesta as T;
+    },
+  };
+}
+
+export class AlmacenMemoria implements Almacen {
+  readonly datos = new Map<string, unknown>();
+  async leer<T>(clave: string): Promise<T | null> {
+    return (this.datos.get(clave) as T) ?? null;
+  }
+  async guardar<T>(clave: string, valor: T): Promise<void> {
+    this.datos.set(clave, valor);
+  }
+}
+
+export const elemento = (id: string, lat = 41.65, lng = -0.88): Elemento => ({
+  id,
+  lat,
+  lng,
+  marcador: "bus-marino",
+  titulo: id,
+  subtitulo: "",
+});
+
+export const capaFalsa = (clave: string, cambios: Partial<Capa> = {}): Capa => ({
+  clave,
+  nombre: clave,
+  icono: "bus",
+  categoria: "Transporte",
+  fuente: "Prueba",
+  cargar: async () => ({ elementos: [elemento(`${clave}-1`)] }),
+  ...cambios,
+});
+
+export const punto = (properties: object, coordinates = [-0.88, 41.65]) => ({
+  type: "Feature",
+  geometry: { type: "Point", coordinates },
+  properties,
+});
+export const coleccion = (...features: object[]) => ({ type: "FeatureCollection", features });
