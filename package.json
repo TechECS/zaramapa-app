@@ -1,0 +1,57 @@
+{
+  "name": "zaramapa-app",
+  "version": "0.1.0",
+  "main": "index.ts",
+  "dependencies": {
+    "@maplibre/maplibre-react-native": "~11.5.2",
+    "@react-native-async-storage/async-storage": "^2.2.0",
+    "expo": "~58.1.4",
+    "expo-build-properties": "~58.0.12",
+    "expo-constants": "~58.0.16",
+    "expo-font": "~58.0.12",
+    "expo-location": "~58.0.24",
+    "expo-splash-screen": "~58.0.15",
+    "expo-status-bar": "~58.0.6",
+    "expo-system-ui": "~58.0.7",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-svg": "^15.16.0"
+  },
+  "devDependencies": {
+    "@mapbox/tiny-sdf": "^2.3.0",
+    "@napi-rs/canvas": "^1.2.1",
+    "@react-native/jest-preset": "^0.88.2",
+    "@resvg/resvg-js": "^2.6.2",
+    "@testing-library/react-native": "^14.1.1",
+    "@types/geojson": "^7946.0.16",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.20.8",
+    "@types/react": "~19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "^58.0.4",
+    "jest": "^29.7.0",
+    "jest-expo": "~58.0.17",
+    "pbf": "^5.2.1",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3"
+  },
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "recursos": "node scripts/generar-recursos.mjs",
+    "tipos": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "formato": "prettier --check .",
+    "formato:arreglar": "prettier --write .",
+    "test": "jest",
+    "comprobar": "npm run tipos && npm run lint && npm run formato && npm test"
+  },
+  "private": true,
+  "description": "App de ZaraMapa para Android y iOS",
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=22"
+  }
+}

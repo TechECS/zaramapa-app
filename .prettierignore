@@ -1,0 +1,11 @@
+node_modules
+android
+ios
+dist
+package-lock.json
+sincronizado.lock.json
+src/compartido/web
+src/marca/iconos.js
+src/marca/tokens.css
+assets
+CHANGELOG.md
