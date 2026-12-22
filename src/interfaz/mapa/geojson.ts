@@ -10,7 +10,7 @@ import { estiloEtiqueta, partesMarcador } from "./marcadores";
 function puestos(elementos: readonly Elemento[]): Map<string, number> {
   const deAbajoArriba = elementos
     .filter((e) => e.etiqueta)
-    .toSorted((a, b) => a.etiqueta!.prioridad - b.etiqueta!.prioridad);
+    .sort((a, b) => a.etiqueta!.prioridad - b.etiqueta!.prioridad);
   return new Map(deAbajoArriba.map((e, puesto) => [e.id, puesto]));
 }
 

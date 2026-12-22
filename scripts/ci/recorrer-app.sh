@@ -45,6 +45,7 @@ tocar() {
 viva() {
   if ! adb shell pidof "$APP" > /dev/null; then
     echo "::error::La app se ha cerrado"
+    capturar "falta"
     adb logcat -d -s AndroidRuntime ReactNativeJS DEBUG | tail -60
     return 1
   fi
