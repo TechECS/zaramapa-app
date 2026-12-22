@@ -1,6 +1,6 @@
-// Genera los recursos de assets/ a partir de la marca: marcadores del mapa, iconos de la app y letra para los textos del mapa.
+// Genera lo que la app necesita a partir de las copias de la marca: colores, marcadores del mapa, iconos y letra del mapa.
 //   npm run recursos
-// Lo generado se sube al repositorio, así que solo hay que lanzarlo si cambian los iconos, el logo o la letra.
+// Se lanza solo al instalar (npm ci) y no se sube al repositorio: un cambio de marca basta con que llegue en sus archivos.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,6 +28,11 @@ const COLOR = Object.fromEntries(
     m[1],
     m[2],
   ]),
+);
+
+escribir(
+  "src/marca/colores.generado.ts",
+  `// Generado por scripts/generar-recursos.mjs desde tokens.css: no se edita a mano.\nexport const COLOR = ${JSON.stringify(COLOR, null, 2)} as const;\n`,
 );
 
 // ---------- Marcadores: icono y tonos con los que sale en el mapa ----------

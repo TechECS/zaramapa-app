@@ -43,3 +43,8 @@ yarn-error.*
 # Generado
 /capturas/
 *.apk
+# Lo crea «npm run recursos» al instalar, a partir de la marca
+/assets/marcadores/
+/assets/glifos/
+/assets/marca/*.png
+*.generado.ts

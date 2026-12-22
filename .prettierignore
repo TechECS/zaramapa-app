@@ -4,6 +4,9 @@ ios
 dist
 package-lock.json
 sincronizado.lock.json
+marca.lock.json
+scripts/marca
+*.generado.ts
 src/compartido/web
 src/marca/iconos.js
 src/marca/tokens.css

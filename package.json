@@ -45,8 +45,9 @@
     "lint": "eslint . --max-warnings 0",
     "formato": "prettier --check .",
     "formato:arreglar": "prettier --write .",
-    "test": "jest",
-    "comprobar": "npm run tipos && npm run lint && npm run formato && npm test"
+    "test": "node --test scripts/marca/copia.test.mjs && jest",
+    "comprobar": "npm run tipos && npm run lint && npm run formato && npm test",
+    "postinstall": "npm run recursos"
   },
   "private": true,
   "description": "App de ZaraMapa para Android y iOS",

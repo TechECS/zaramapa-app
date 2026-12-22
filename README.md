@@ -48,12 +48,14 @@ El mapa, el panel «Capas», «Cerca» y la ficha la recogen solos.
 
 ### Lo que se comparte con la web
 
-`src/compartido/web/`, `src/marca/iconos.js`, `tokens.css`, las fuentes y los logos son copias de [ZaraMapa](https://github.com/TechECS/ZaraMapa) y [zaramapa-marca](https://github.com/TechECS/zaramapa-marca). No se editan aquí: un test compara su huella. Para actualizarlas:
+| Qué                                                       | Origen                                                      | Cómo llega                                                                    |
+| --------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Colores, iconos, letra y logos (`marca.lock.json`)        | [zaramapa-marca](https://github.com/TechECS/zaramapa-marca) | Solo: un PR automático que se fusiona en `develop` si pasa las comprobaciones |
+| Lógica de las fuentes de datos (`sincronizado.lock.json`) | ZaraMapa                                                    | `node scripts/sincronizar.mjs ../ZaraMapa`                                    |
 
-```bash
-node scripts/sincronizar.mjs ../ZaraMapa ../zaramapa-marca
-npm run recursos   # si han cambiado los iconos, el logo o la letra
-```
+Las copias no se editan aquí: los tests comparan su huella.
+
+`npm run recursos` crea a partir de la marca los colores del código, los marcadores del mapa, los iconos de la app y la letra del mapa. Se lanza solo al instalar y el resultado no se sube al repositorio.
 
 ## Desarrollo
 

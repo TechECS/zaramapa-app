@@ -1,12 +1,18 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { ExpoConfig } from "expo/config";
 import { version } from "./package.json";
 
-const MARINO = "#1D233D";
-const AMARILLO = "#F7C06D";
+const TOKENS = readFileSync(join(__dirname, "src/marca/tokens.css"), "utf8");
+function color(nombre: string): string {
+  const valor = new RegExp(`--zm-${nombre}:\\s*(#[0-9A-Fa-f]{6})`).exec(TOKENS)?.[1];
+  if (!valor) throw new Error(`tokens.css no define --zm-${nombre}`);
+  return valor;
+}
 
 const ENTORNOS = {
-  pruebas: { nombre: "ZaraMapa Pruebas", id: "es.zaramapa.app.pruebas", fondo: AMARILLO },
-  produccion: { nombre: "ZaraMapa", id: "es.zaramapa.app", fondo: MARINO },
+  pruebas: { nombre: "ZaraMapa Pruebas", id: "es.zaramapa.app.pruebas", fondo: color("amarillo") },
+  produccion: { nombre: "ZaraMapa", id: "es.zaramapa.app", fondo: color("marino") },
 } as const;
 
 const entorno = process.env.APP_ENTORNO === "produccion" ? "produccion" : "pruebas";
@@ -21,7 +27,7 @@ const config: ExpoConfig = {
   orientation: "portrait",
   userInterfaceStyle: "light",
   icon: `./assets/marca/icono-${entorno}.png`,
-  backgroundColor: "#FCF7F2",
+  backgroundColor: color("crema"),
   platforms: ["android", "ios"],
   android: {
     package: id,
