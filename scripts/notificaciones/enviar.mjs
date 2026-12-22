@@ -6,35 +6,40 @@ import { createSign } from "node:crypto";
 import { appendFileSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-const WEB = "https://www.zaramapa.es/";
 const PERMISO = "https://www.googleapis.com/auth/firebase.messaging";
 const VIGENCIA = `${7 * 24 * 3600}s`; // un teléfono apagado más de una semana ya no lo recibe
 const MAXIMO = { titulo: 50, texto: 150 };
-export const ENTORNOS = ["pruebas", "produccion"];
-export const TEMAS = JSON.parse(
-  readFileSync(new URL("../../src/dominio/temas.json", import.meta.url), "utf8"),
-).map(({ clave }) => clave);
+const leerJson = (ruta) => JSON.parse(readFileSync(new URL(ruta, import.meta.url), "utf8"));
+const ENTORNOS = leerJson("../../entornos.json");
+export const TEMAS = leerJson("../../src/dominio/temas.json").map(({ clave }) => clave);
+
+/** Admite la ruta (/infografias/…) o la dirección entera. Nulo si no es de la web: la app no la abriría. */
+function resolverEnlace(enlace, web) {
+  if (!URL.canParse(enlace, web)) return null;
+  const { origin, href } = new URL(enlace, web);
+  return origin === web ? href : null;
+}
 
 /** Comprueba los datos y prepara el mensaje. Lanza un error con todo lo que haya que corregir. */
 export function crearMensaje({ entorno, tema, titulo = "", texto = "", enlace = "" }) {
   const limpio = { titulo: titulo.trim(), texto: texto.trim(), enlace: enlace.trim() };
   const errores = [];
-  if (!ENTORNOS.includes(entorno)) errores.push(`el entorno «${entorno}» no existe`);
+  const web = Object.hasOwn(ENTORNOS, entorno) ? ENTORNOS[entorno].web : null;
+  if (!web) errores.push(`el entorno «${entorno}» no existe`);
   if (!TEMAS.includes(tema)) errores.push(`el tema «${tema}» no existe`);
   for (const [campo, maximo] of Object.entries(MAXIMO)) {
     const largo = [...limpio[campo]].length;
     if (!largo) errores.push(`falta el ${campo}`);
     if (largo > maximo) errores.push(`el ${campo} tiene ${largo} caracteres y caben ${maximo}`);
   }
-  // La app solo abre páginas de la web: cualquier otra dirección no haría nada al tocar el aviso
-  if (limpio.enlace && !(URL.canParse(limpio.enlace) && limpio.enlace.startsWith(WEB)))
-    errores.push(`el enlace debe empezar por ${WEB}`);
+  const enlaceFinal = web && limpio.enlace ? resolverEnlace(limpio.enlace, web) : null;
+  if (web && limpio.enlace && !enlaceFinal) errores.push(`el enlace debe ser una página de ${web}`);
   if (errores.length) throw new Error(errores.join("; "));
 
   return {
     topic: `${entorno}-${tema}`,
     notification: { title: limpio.titulo, body: limpio.texto },
-    data: limpio.enlace ? { enlace: limpio.enlace } : {},
+    data: enlaceFinal ? { enlace: enlaceFinal } : {},
     // La etiqueta hace que un aviso repetido sustituya al anterior en vez de acumularse
     android: { ttl: VIGENCIA, notification: { channel_id: tema, tag: tema } },
   };

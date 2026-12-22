@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ExpoConfig } from "expo/config";
+import ENTORNOS from "./entornos.json";
 import { version } from "./package.json";
 
 const TOKENS = readFileSync(join(__dirname, "src/marca/tokens.css"), "utf8");
@@ -10,13 +11,9 @@ function color(nombre: string): string {
   return valor;
 }
 
-const ENTORNOS = {
-  pruebas: { nombre: "ZaraMapa Pruebas", id: "es.zaramapa.app.pruebas", fondo: color("amarillo") },
-  produccion: { nombre: "ZaraMapa", id: "es.zaramapa.app", fondo: color("marino") },
-} as const;
-
 const entorno = process.env.APP_ENTORNO === "produccion" ? "produccion" : "pruebas";
-const { nombre, id, fondo } = ENTORNOS[entorno];
+const { nombre, id, web } = ENTORNOS[entorno];
+const fondo = color(ENTORNOS[entorno].fondo);
 // Datos del proyecto de Firebase. No está en el repositorio: sin él, la app funciona pero no recibe avisos
 const firebase = process.env.GOOGLE_SERVICES_FILE || undefined;
 const numeroDeCompilacion = Number(process.env.APP_COMPILACION ?? 1);
@@ -77,7 +74,7 @@ const config: ExpoConfig = {
     // Comprime las bibliotecas nativas: el APK que se descarga ocupa bastante menos
     ["expo-build-properties", { android: { useLegacyPackaging: true } }],
   ],
-  extra: { entorno, notificaciones: !!firebase },
+  extra: { entorno, web, notificaciones: !!firebase },
 };
 
 export default config;
