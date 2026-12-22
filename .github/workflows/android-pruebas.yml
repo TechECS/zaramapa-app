@@ -84,6 +84,30 @@ jobs:
           path: capturas
           retention-days: 14
 
+  capturas:
+    # Deja las últimas capturas en la rama «capturas», que solo contiene eso, para verlas sin descargar nada
+    if: always() && needs.probar.result != 'skipped'
+    needs: probar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Subir las capturas
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download ${{ github.run_id }} --name capturas --dir "$RUNNER_TEMP/capturas"
+          git checkout --orphan capturas
+          git rm -rfq .
+          cp "$RUNNER_TEMP"/capturas/*.png .
+          grep -E 'ReactNative|Mbgl|AndroidRuntime' "$RUNNER_TEMP/capturas/registro.txt" > registro.txt || true
+          git add -- *.png registro.txt
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qm "ci: capturas de la compilación ${{ github.run_number }}"
+          git push --force origin HEAD:capturas
+
   publicar:
     if: github.ref == 'refs/heads/develop'
     needs: probar
