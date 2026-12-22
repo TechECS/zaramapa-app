@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { COLOR, TOQUE } from "../../marca/tema";
+import { BASES, type ClaveBase } from "../mapa/estilo";
 import { useEstadoCapas, useServicios } from "../servicios";
 import { BotonEnlace } from "./BotonEnlace";
-import { BotonRedondo } from "./BotonRedondo";
+import { IconoCapa } from "./IconoCapa";
+import { PanelInferior } from "./PanelInferior";
 import { Pastilla } from "./Pastilla";
 import { Texto } from "./Texto";
 
@@ -12,19 +13,32 @@ const SECCIONES = ["Día a día", "Explorar Zaragoza"] as const;
 
 interface Props {
   visible: boolean;
+  base: ClaveBase;
+  alElegirBase: (base: ClaveBase) => void;
   alCerrar: () => void;
 }
 
-export function PanelCapas({ visible, alCerrar }: Props) {
+/** Mismo orden que en la web: mapa base, secciones, capas por familia y quitarlas todas. */
+export function PanelCapas({ visible, base, alElegirBase, alCerrar }: Props) {
   const [seccion, setSeccion] = useState<(typeof SECCIONES)[number]>("Día a día");
-  const { bottom } = useSafeAreaInsets();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={alCerrar}>
-      <Pressable style={estilos.fuera} onPress={alCerrar} accessibilityLabel="Cerrar las capas" />
-      <View style={[estilos.panel, { paddingBottom: bottom + 12 }]}>
-        <View style={estilos.cabecera}>
-          <Texto variante="titulo">Capas</Texto>
-          <BotonRedondo icono="close" nombre="Cerrar" alPulsar={alCerrar} />
+    <PanelInferior titulo="Capas del mapa" visible={visible} alCerrar={alCerrar}>
+      <ScrollView contentContainerStyle={estilos.contenido}>
+        <View style={estilos.grupo}>
+          <Texto variante="seccion" color={COLOR["naranja-oscuro"]}>
+            Mapa base
+          </Texto>
+          <View style={estilos.pastillas}>
+            {(Object.keys(BASES) as ClaveBase[]).map((clave) => (
+              <Pastilla
+                key={clave}
+                texto={BASES[clave].nombre}
+                icono={BASES[clave].icono}
+                activa={clave === base}
+                alPulsar={() => alElegirBase(clave)}
+              />
+            ))}
+          </View>
         </View>
         <View style={estilos.secciones} accessibilityRole="tablist">
           {SECCIONES.map((nombre) => (
@@ -45,8 +59,8 @@ export function PanelCapas({ visible, alCerrar }: Props) {
           ))}
         </View>
         {seccion === "Día a día" ? <DiaADia /> : <Explorar />}
-      </View>
-    </Modal>
+      </ScrollView>
+    </PanelInferior>
   );
 }
 
@@ -54,48 +68,45 @@ function DiaADia() {
   const { catalogo, gestor } = useServicios();
   const { activas, capas } = useEstadoCapas();
   return (
-    <ScrollView contentContainerStyle={estilos.contenido}>
+    <>
       {catalogo.porCategoria().map(({ categoria, capas: deCategoria }) => (
         <View key={categoria} style={estilos.grupo}>
-          <Texto variante="seccion">{categoria}</Texto>
+          <Texto variante="seccion" color={COLOR["naranja-oscuro"]}>
+            {categoria}
+          </Texto>
           <View style={estilos.pastillas}>
-            {deCategoria.map(({ clave, nombre, icono }) => (
-              <Pastilla
-                key={clave}
-                texto={nombre}
-                icono={icono}
-                activa={activas.includes(clave)}
-                cargando={activas.includes(clave) && capas[clave]?.fase === "cargando"}
-                alPulsar={() => void gestor.alternar(clave)}
-              />
-            ))}
+            {deCategoria.map((capa) => {
+              const activa = activas.includes(capa.clave);
+              return (
+                <Pastilla
+                  key={capa.clave}
+                  texto={capa.nombre}
+                  icono={<IconoCapa capa={capa} />}
+                  activa={activa}
+                  cargando={activa && capas[capa.clave]?.fase === "cargando"}
+                  alPulsar={() => void gestor.alternar(capa.clave)}
+                />
+              );
+            })}
           </View>
-          {deCategoria
-            .filter((c) => c.opciones && activas.includes(c.clave))
-            .map((c) => (
-              <View key={c.clave} style={estilos.opciones}>
-                <Texto variante="nota">{c.nombre}: qué precio se ve en el mapa</Texto>
-                <View style={estilos.pastillas}>
-                  {c.opciones!.map((o) => (
-                    <Pastilla
-                      key={o.clave}
-                      texto={o.nombre}
-                      activa={(capas[c.clave]?.opcion ?? c.opciones![0]!.clave) === o.clave}
-                      alPulsar={() => void gestor.elegirOpcion(c.clave, o.clave)}
-                    />
-                  ))}
-                </View>
-              </View>
-            ))}
         </View>
       ))}
-    </ScrollView>
+      {activas.length > 0 && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => gestor.quitarTodas()}
+          style={({ pressed }) => [estilos.quitar, pressed && estilos.pulsado]}
+        >
+          <Texto variante="fuerte">Quitar todas las capas</Texto>
+        </Pressable>
+      )}
+    </>
   );
 }
 
 function Explorar() {
   return (
-    <View style={estilos.contenido}>
+    <View style={estilos.grupo}>
       <Texto>
         Las capas de Explorar llegarán a la app más adelante. Mientras tanto, las tienes en la web.
       </Texto>
@@ -105,27 +116,8 @@ function Explorar() {
 }
 
 const estilos = StyleSheet.create({
-  fuera: { flex: 1, backgroundColor: "rgba(29,35,61,0.35)" },
-  panel: {
-    maxHeight: "80%",
-    backgroundColor: COLOR.crema,
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
-    paddingTop: 16,
-  },
-  cabecera: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 16,
-  },
-  secciones: {
-    flexDirection: "row",
-    marginTop: 8,
-    marginHorizontal: 16,
-    borderBottomWidth: 2,
-    borderBottomColor: COLOR.arena,
-  },
+  contenido: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8, gap: 16 },
+  secciones: { flexDirection: "row", borderBottomWidth: 2, borderBottomColor: COLOR.arena },
   seccion: {
     flex: 1,
     minHeight: TOQUE,
@@ -133,10 +125,17 @@ const estilos = StyleSheet.create({
     justifyContent: "center",
     borderBottomWidth: 3,
     borderBottomColor: "transparent",
+    marginBottom: -2,
   },
   seccionActiva: { borderBottomColor: COLOR.naranja },
-  contenido: { padding: 16, gap: 18 },
-  grupo: { gap: 9 },
-  opciones: { gap: 8, padding: 12, borderRadius: 14, backgroundColor: COLOR["fondo-atencion"] },
-  pastillas: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  grupo: { gap: 8 },
+  pastillas: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  quitar: {
+    minHeight: TOQUE,
+    borderRadius: TOQUE / 2,
+    backgroundColor: COLOR.arena,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  pulsado: { opacity: 0.8 },
 });

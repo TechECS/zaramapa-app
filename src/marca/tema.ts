@@ -1,4 +1,21 @@
-export { COLOR } from "./colores.generado";
+import type { Tono } from "../dominio/capa";
+import { COLOR } from "./colores.generado";
+
+export { COLOR };
+
+/** Colores de estado de la guía: fondo suave y borde. */
+export const FONDO_TONO: Record<Tono, string> = {
+  bien: COLOR["fondo-bien"],
+  atencion: COLOR["fondo-atencion"],
+  mal: COLOR["fondo-mal"],
+  neutro: COLOR.arena,
+};
+export const BORDE_TONO: Record<Tono, string> = {
+  bien: COLOR.cielo,
+  atencion: COLOR.amarillo,
+  mal: COLOR["naranja-oscuro"],
+  neutro: COLOR.gris,
+};
 
 /** Panel de llegadas: única excepción de color que admite la guía. */
 export const LED = {

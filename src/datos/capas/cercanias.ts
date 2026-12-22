@@ -62,7 +62,7 @@ export function capaCercanias(http: ClienteHttp): Capa {
           lat: t.la,
           lng: t.lo,
           marcador: "train-marino",
-          etiqueta: t.line,
+          etiqueta: { texto: t.line, prioridad: 0 },
           titulo: `Tren ${t.line}`,
           subtitulo: "Cercanías, posición en directo",
           bloques: filas([

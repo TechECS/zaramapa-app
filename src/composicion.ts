@@ -46,7 +46,7 @@ const CAPAS = [
   capaTaxis,
   capaFarmacias,
 ];
-const CAPAS_INICIALES = ["gasolineras", "bizi"];
+const CAPAS_INICIALES = ["gasolineras"];
 
 export function crearServicios(): Servicios {
   const http = new ClienteFetch();

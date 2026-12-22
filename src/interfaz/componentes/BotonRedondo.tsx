@@ -7,17 +7,16 @@ interface Props {
   icono: NombreIcono;
   nombre: string;
   alPulsar: () => void;
-  estilo?: "flotante" | "discreto" | "principal";
+  estilo?: "discreto" | "principal";
 }
 
 const ASPECTO = {
-  flotante: { fondo: COLOR.marino, trazo: COLOR.blanco, lado: 52 },
-  discreto: { fondo: COLOR.arena, trazo: COLOR.marino, lado: TOQUE },
-  principal: { fondo: COLOR["naranja-oscuro"], trazo: COLOR.blanco, lado: TOQUE },
+  discreto: { fondo: COLOR.arena, trazo: COLOR.marino },
+  principal: { fondo: COLOR["naranja-oscuro"], trazo: COLOR.blanco },
 } as const;
 
 export function BotonRedondo({ icono, nombre, alPulsar, estilo = "discreto" }: Props) {
-  const { fondo, trazo, lado } = ASPECTO[estilo];
+  const { fondo, trazo } = ASPECTO[estilo];
   return (
     <Pressable
       accessibilityRole="button"
@@ -25,23 +24,22 @@ export function BotonRedondo({ icono, nombre, alPulsar, estilo = "discreto" }: P
       onPress={alPulsar}
       style={({ pressed }) => [
         estilos.boton,
-        { width: lado, height: lado, borderRadius: lado / 2, backgroundColor: fondo },
-        estilo === "flotante" && estilos.flotante,
+        { backgroundColor: fondo },
         pressed && estilos.pulsado,
       ]}
     >
-      <Icono nombre={icono} color={trazo} tamano={Math.round(lado * 0.44)} />
+      <Icono nombre={icono} color={trazo} />
     </Pressable>
   );
 }
 
 const estilos = StyleSheet.create({
-  boton: { alignItems: "center", justifyContent: "center" },
-  flotante: {
-    borderWidth: 2,
-    borderColor: COLOR.crema,
-    elevation: 4,
-    boxShadow: "0 2px 6px rgba(29,35,61,0.4)",
+  boton: {
+    width: TOQUE,
+    height: TOQUE,
+    borderRadius: TOQUE / 2,
+    alignItems: "center",
+    justifyContent: "center",
   },
   pulsado: { opacity: 0.8 },
 });

@@ -1,11 +1,9 @@
-import type { Capa, Elemento } from "../dominio/capa";
+import type { Capa, ResultadoCapa } from "../dominio/capa";
 import type { CatalogoCapas } from "./catalogoCapas";
 import type { Almacen } from "./puertos";
 
-export interface EstadoCapa {
+export interface EstadoCapa extends ResultadoCapa {
   fase: "cargando" | "lista" | "error";
-  elementos: Elemento[];
-  aviso?: string;
   error?: string;
   opcion?: string;
   /** Momento de la última carga correcta. */
@@ -23,6 +21,7 @@ interface Preferencias {
 }
 
 const CLAVE_PREFERENCIAS = "capas";
+const REINTENTO_MS = 90_000;
 
 /**
  * Qué capas están encendidas y qué datos tiene cada una. No depende de React: avisa de los cambios a
@@ -72,6 +71,11 @@ export class GestorCapas {
     if (!encendida) await this.asegurar(clave);
   }
 
+  quitarTodas(): void {
+    this.publicar({ activas: [] });
+    this.recordar();
+  }
+
   async elegirOpcion(clave: string, opcion: string): Promise<void> {
     const capa = this.catalogo.obtener(clave);
     if (!capa?.opciones?.some((o) => o.clave === opcion)) return;
@@ -85,8 +89,8 @@ export class GestorCapas {
     const capa = this.catalogo.obtener(clave);
     if (!capa) return;
     const actual = this.estado.capas[clave];
-    const vigente =
-      actual?.fase === "lista" && (!capa.refresco || this.ahora() - actual.cargada < capa.refresco);
+    const duracion = actual?.incompleto ? REINTENTO_MS : (capa.refresco ?? Infinity);
+    const vigente = actual?.fase === "lista" && this.ahora() - actual.cargada < duracion;
     if (vigente) return;
     await (this.enCurso.get(clave) ?? this.pedir(capa));
   }
@@ -110,12 +114,17 @@ export class GestorCapas {
     const opcion = this.opciones[clave] ?? capa.opciones?.[0]?.clave;
     const previa = this.estado.capas[clave];
     // Un refresco no borra lo que ya se ve en el mapa
-    const base = { elementos: previa?.elementos ?? [], cargada: previa?.cargada ?? 0, opcion };
+    const base = {
+      ...previa,
+      elementos: previa?.elementos ?? [],
+      cargada: previa?.cargada ?? 0,
+      opcion,
+    };
     if (!base.elementos.length) this.publicarCapa(clave, { ...base, fase: "cargando" });
     try {
-      const { elementos, aviso } = await capa.cargar(opcion);
+      const resultado = await capa.cargar(opcion);
       if (this.turnos.get(clave) !== turno) return; // ya hay una petición más nueva
-      this.publicarCapa(clave, { fase: "lista", elementos, aviso, opcion, cargada: this.ahora() });
+      this.publicarCapa(clave, { ...resultado, fase: "lista", opcion, cargada: this.ahora() });
     } catch (e) {
       if (this.turnos.get(clave) !== turno) return;
       const error = e instanceof Error ? e.message : String(e);

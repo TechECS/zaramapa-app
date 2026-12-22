@@ -33,6 +33,7 @@ export function capaBizi(http: ClienteHttp): Capa {
     icono: "bike",
     categoria: "Transporte",
     fuente: "Bizi Zaragoza (GBFS)",
+    agrupar: { sumar: "est." },
     enCerca: true,
     refresco: 60_000,
     async cargar() {
@@ -49,7 +50,8 @@ export function capaBizi(http: ClienteHttp): Capa {
             lat: e.lat,
             lng: e.lon,
             marcador,
-            etiqueta: String(e.bicis),
+            etiqueta: { texto: e.ok ? String(e.bicis) : "–", prioridad: 0 },
+            cantidad: e.bicis,
             titulo: nombrePropio(e.nombre) || "Estación Bizi",
             subtitulo: `Bizi · ${e.bicis} ${e.bicis === 1 ? "bici libre" : "bicis libres"}`,
             distintivos: [distintivo],

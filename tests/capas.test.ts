@@ -5,6 +5,7 @@ import { capaGasolineras } from "../src/datos/capas/gasolineras";
 import { capaIncidencias } from "../src/datos/capas/incidencias";
 import { capaCargaDescarga, capaParkings, capaRecarga } from "../src/datos/capas/puntosFijos";
 import { capaBus, capaTranvia, leerTitulo } from "../src/datos/capas/transporteUrbano";
+import { puntos } from "../src/interfaz/mapa/geojson";
 import { MARCADORES } from "../src/interfaz/mapa/marcadores.generado";
 import { coleccion, httpFalso, punto } from "./apoyo";
 
@@ -25,13 +26,18 @@ describe("gasolineras", () => {
   };
 
   test("etiqueta con el precio y señala la más barata", async () => {
-    const { elementos } = await capaGasolineras(
+    const { elementos, destacado } = await capaGasolineras(
       httpFalso({ "/api/gasolineras": precios }),
     ).cargar();
-    expect(elementos.map((e) => e.etiqueta)).toEqual(["1,399", "1,459", "1,599"]);
+    expect(elementos.map((e) => e.etiqueta?.texto)).toEqual(["1,39⁹", "1,45⁹", "1,59⁹"]);
     expect(elementos[0]!.titulo).toBe("Repsol");
     expect(elementos[0]!.distintivos).toContainEqual({ texto: "La más barata", tono: "bien" });
-    for (const e of elementos) expect(MARCADORES).toHaveProperty([e.marcador]);
+    expect(destacado).toMatchObject({ id: "1", dato: "1,399 €/L" });
+    for (const { properties: p } of puntos(elementos, destacado!.id).features)
+      expect(MARCADORES).toHaveProperty([p!.fondo]);
+    expect(elementos[0]!.bloques).toMatchObject([
+      { filas: [{ etiqueta: "Gasolina 95", resalte: "bien" }, { etiqueta: "Horario" }] },
+    ]);
   });
 
   test("si la web no responde, pregunta al Ministerio", async () => {
@@ -40,6 +46,15 @@ describe("gasolineras", () => {
       "serviciosmin.gob.es": precios,
     });
     expect((await capaGasolineras(http).cargar()).elementos).toHaveLength(3);
+  });
+
+  test("sin precios, lo avisa y vuelve a preguntar", async () => {
+    const http = httpFalso({ "/api/gasolineras": { ...precios, ZaraMapa: { sinPrecios: true } } });
+    const json = jest.spyOn(http, "json");
+    const capa = capaGasolineras(http);
+    expect(await capa.cargar()).toMatchObject({ incompleto: true });
+    await capa.cargar();
+    expect(json).toHaveBeenCalledTimes(2);
   });
 
   test("avisa cuando nadie da precio del combustible elegido", async () => {
@@ -70,7 +85,12 @@ test("bizi: prueba el segundo índice y cuenta las bicis libres", async () => {
   });
   const { elementos } = await capaBizi(http).cargar();
   expect(elementos).toMatchObject([
-    { id: "7", etiqueta: "1", marcador: "bike-amarillo", subtitulo: "Bizi · 1 bici libre" },
+    {
+      id: "7",
+      etiqueta: { texto: "1" },
+      marcador: "bike-amarillo",
+      subtitulo: "Bizi · 1 bici libre",
+    },
   ]);
 });
 

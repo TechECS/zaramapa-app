@@ -3,33 +3,64 @@ import {
   Layer,
   type GeoJSONSourceRef,
   type PressEventWithFeatures,
+  type SymbolLayerSpecification,
 } from "@maplibre/maplibre-react-native";
 import { useMemo, useRef } from "react";
 import type { NativeSyntheticEvent } from "react-native";
 import type { Capa, Elemento } from "../../dominio/capa";
 import type { Coordenada } from "../../dominio/geografia";
-import { COLOR } from "../../marca/tema";
-import { LETRA_MAPA } from "./estilo";
 import { puntos, tramos } from "./geojson";
+import { GruposDeCapa } from "./GruposDeCapa";
+import { estiloEtiqueta, type EstiloEtiqueta } from "./marcadores";
 
-const ZOOM_SIN_GRUPOS = 16;
+const TAMANO_TEXTO = 13;
+/** Distancia en px a la que se juntan los marcadores y zoom desde el que salen sueltos, como en la web. */
+const GRUPOS = { radio: 45, zoomSueltos: 16 };
+const GRUPOS_CON_SUMA = { radio: 55, zoomSueltos: 15 };
+
+/** El dato va siempre con su pastilla: se dibujan juntos y, si se solapan, el de mayor prioridad tapa entero al otro. */
+const disposicion = ({ ancla, letra, texto }: EstiloEtiqueta) =>
+  ({
+    "symbol-sort-key": ["get", "prioridad"],
+    "icon-image": ["get", "fondo"],
+    "icon-size": ["get", "escala"],
+    "icon-anchor": ancla,
+    "icon-allow-overlap": true,
+    "text-field": ["get", "etiqueta"],
+    "text-font": [letra],
+    "text-size": ["*", TAMANO_TEXTO, ["get", "escala"]],
+    "text-offset": [texto.x / TAMANO_TEXTO, texto.y / TAMANO_TEXTO],
+    "text-max-width": 100,
+    "text-allow-overlap": true,
+  }) satisfies SymbolLayerSpecification["layout"];
+
+const PINTURA = {
+  "text-color": ["get", "color"],
+  "text-opacity": ["get", "opacidad"],
+  "icon-opacity": ["get", "opacidad"],
+} satisfies SymbolLayerSpecification["paint"];
 
 interface Props {
   capa: Capa;
   elementos: readonly Elemento[];
+  destacado?: string;
   alElegir: (elemento: Elemento) => void;
   alAcercar: (centro: Coordenada, zoom: number) => void;
 }
 
-export function CapaEnMapa({ capa, elementos, alElegir, alAcercar }: Props) {
+export function CapaEnMapa({ capa, elementos, destacado, alElegir, alAcercar }: Props) {
   const fuente = useRef<GeoJSONSourceRef>(null);
-  const datos = useMemo(() => puntos(elementos), [elementos]);
+  const datos = useMemo(() => puntos(elementos, destacado), [elementos, destacado]);
   const lineas = useMemo(() => tramos(elementos), [elementos]);
+  const etiqueta = estiloEtiqueta(capa.icono);
+  const { radio, zoomSueltos } = typeof capa.agrupar === "object" ? GRUPOS_CON_SUMA : GRUPOS;
   const id = `capa-${capa.clave}`;
 
   const alPulsar = async (evento: NativeSyntheticEvent<PressEventWithFeatures>) => {
     evento.stopPropagation();
-    const tocado = evento.nativeEvent.features[0];
+    const { features } = evento.nativeEvent;
+    // Si el toque cae sobre varias, gana la que se ve encima
+    const tocado = features.find((f) => f.properties?.destacado) ?? features[0];
     if (!tocado) return;
     const grupo = tocado.properties?.cluster_id as number | undefined;
     if (grupo === undefined) {
@@ -40,7 +71,7 @@ export function CapaEnMapa({ capa, elementos, alElegir, alAcercar }: Props) {
     if (tocado.geometry.type !== "Point") return;
     const [lng, lat] = tocado.geometry.coordinates;
     const zoom = await fuente.current?.getClusterExpansionZoom(grupo);
-    alAcercar({ lat: lat!, lng: lng! }, zoom ?? ZOOM_SIN_GRUPOS);
+    alAcercar({ lat: lat!, lng: lng! }, zoom ?? zoomSueltos);
   };
 
   return (
@@ -60,53 +91,36 @@ export function CapaEnMapa({ capa, elementos, alElegir, alAcercar }: Props) {
         id={id}
         data={datos}
         cluster={!!capa.agrupar}
-        clusterRadius={45}
-        clusterMaxZoom={ZOOM_SIN_GRUPOS - 1}
+        clusterRadius={radio}
+        clusterMaxZoom={zoomSueltos - 1}
+        clusterProperties={{ total: ["+", ["get", "cantidad"]] }}
         onPress={alPulsar}
       >
-        <Layer
-          id={`${id}-grupos`}
-          type="circle"
-          filter={["has", "point_count"]}
-          paint={{
-            "circle-color": COLOR.marino,
-            "circle-radius": ["step", ["get", "point_count"], 16, 10, 19, 100, 23],
-            "circle-stroke-color": COLOR.crema,
-            "circle-stroke-width": 2,
-          }}
-        />
-        <Layer
-          id={`${id}-numeros`}
-          type="symbol"
-          filter={["has", "point_count"]}
-          layout={{
-            "text-field": ["to-string", ["get", "point_count"]],
-            "text-font": LETRA_MAPA,
-            "text-size": 13,
-            "text-allow-overlap": true,
-          }}
-          paint={{ "text-color": COLOR.blanco }}
-        />
+        {capa.agrupar && <GruposDeCapa id={id} icono={capa.icono} agrupar={capa.agrupar} />}
         <Layer
           id={`${id}-puntos`}
           type="symbol"
-          filter={["!", ["has", "point_count"]]}
-          layout={{
-            "icon-image": ["get", "marcador"],
-            "icon-allow-overlap": true,
-            "text-field": ["get", "etiqueta"],
-            "text-font": LETRA_MAPA,
-            "text-size": 13,
-            "text-anchor": "top",
-            "text-offset": [0, 1.1],
-            "text-optional": true,
-          }}
-          paint={{
-            "text-color": COLOR.marino,
-            "text-halo-color": COLOR.crema,
-            "text-halo-width": 2,
-          }}
+          filter={["has", "marcador"]}
+          layout={{ "icon-image": ["get", "marcador"], "icon-allow-overlap": true }}
         />
+        {etiqueta && (
+          <>
+            <Layer
+              id={`${id}-etiquetas`}
+              type="symbol"
+              filter={["all", ["has", "etiqueta"], ["!", ["get", "destacado"]]]}
+              layout={disposicion(etiqueta)}
+              paint={PINTURA}
+            />
+            <Layer
+              id={`${id}-destacado`}
+              type="symbol"
+              filter={["all", ["has", "etiqueta"], ["get", "destacado"]]}
+              layout={disposicion(etiqueta)}
+              paint={PINTURA}
+            />
+          </>
+        )}
       </GeoJSONSource>
     </>
   );

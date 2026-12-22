@@ -69,7 +69,7 @@ interface Conector {
 
 export const capaRecarga = crear({
   clave: "recarga",
-  nombre: "Recarga eléctrica",
+  nombre: "Recarga",
   icono: "plug",
   categoria: "Tráfico y aparcamiento",
   fuente: "DGT y Ayuntamiento de Zaragoza (CC BY)",

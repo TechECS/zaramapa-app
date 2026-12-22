@@ -1,4 +1,4 @@
-import type { Bloque, Fila } from "../dominio/capa";
+import type { Bloque, Fila, Tono } from "../dominio/capa";
 
 export const cadena = (v: unknown): string =>
   v == null || typeof v === "object" || /^null$/i.test(String(v).trim()) ? "" : String(v).trim();
@@ -12,9 +12,12 @@ export function nombrePropio(v: unknown): string {
 }
 
 /** Bloque de filas sin las que no tienen valor. Si no queda ninguna, no hay bloque. */
-export function filas(pares: readonly (readonly [string, unknown])[]): Bloque[] {
+export function filas(
+  pares: readonly (readonly [string, unknown])[],
+  resaltes: Record<string, Tono> = {},
+): Bloque[] {
   const con: Fila[] = pares
-    .map(([etiqueta, v]) => ({ etiqueta, valor: cadena(v) }))
+    .map(([etiqueta, v]) => ({ etiqueta, valor: cadena(v), resalte: resaltes[etiqueta] }))
     .filter((f) => f.valor);
   return con.length ? [{ tipo: "filas", filas: con }] : [];
 }

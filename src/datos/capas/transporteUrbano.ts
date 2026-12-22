@@ -43,7 +43,7 @@ function panel(json: unknown): Bloque[] {
 export function capaBus(http: ClienteHttp): Capa {
   return {
     clave: "bus",
-    nombre: "Autobús",
+    nombre: "Bus",
     icono: "bus",
     categoria: "Transporte",
     fuente: "Ayuntamiento de Zaragoza y Avanza",
