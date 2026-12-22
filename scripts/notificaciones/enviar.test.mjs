@@ -9,14 +9,14 @@ const AVISO = {
   tema: "infografias",
   titulo: " Nueva infografía ",
   texto: "Ya puedes verla.",
-  enlace: "https://www.zaramapa.es/infografias/",
+  enlace: "/infografias/",
 };
 
 test("prepara el mensaje para el tema de su entorno", () => {
   const mensaje = crearMensaje(AVISO);
   assert.equal(mensaje.topic, "pruebas-infografias");
   assert.deepEqual(mensaje.notification, { title: "Nueva infografía", body: "Ya puedes verla." });
-  assert.deepEqual(mensaje.data, { enlace: AVISO.enlace });
+  assert.deepEqual(mensaje.data, { enlace: "https://zgz.techecs.eu/infografias/" });
   assert.equal(mensaje.android.notification.channel_id, "infografias");
 });
 
@@ -26,11 +26,14 @@ test("el enlace es opcional", () => {
 
 test("dice todo lo que hay que corregir", () => {
   const malo = { entorno: "otro", tema: "x", titulo: "a".repeat(51), enlace: "https://ejemplo.es" };
-  assert.throws(
-    () => crearMensaje(malo),
-    /entorno.*tema.*51 caracteres.*falta el texto.*el enlace debe/,
-  );
-  assert.throws(() => crearMensaje({ ...AVISO, enlace: "https://www.zaramapa.es.ejemplo.com/" }));
+  assert.throws(() => crearMensaje(malo), /entorno.*tema.*51 caracteres.*falta el texto/);
+});
+
+test("el enlace es de la web de su entorno", () => {
+  const enlace = "https://www.zaramapa.es/infografias/";
+  assert.equal(crearMensaje({ ...AVISO, entorno: "produccion", enlace }).data.enlace, enlace);
+  for (const malo of [enlace, "https://zgz.techecs.eu.ejemplo.com/", "//ejemplo.com/"])
+    assert.throws(() => crearMensaje({ ...AVISO, enlace: malo }), /debe ser una página de/);
 });
 
 test("un secreto mal pegado se explica sin mostrarlo", () => {

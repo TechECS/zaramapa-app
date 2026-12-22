@@ -1,7 +1,9 @@
 // Pregunta a cada servicio que usa la app y resume qué responde. Informa, no bloquea: los servidores de GitHub están fuera
 // de España y algún servicio público puede no responder desde allí aunque funcione aquí.
-import { appendFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import { FUENTES } from "../../src/datos/fuentes.ts";
+
+const ENTORNOS = JSON.parse(readFileSync(new URL("../../entornos.json", import.meta.url), "utf8"));
 
 const hoy = new Date();
 const fecha = [hoy.getDate(), hoy.getMonth() + 1, hoy.getFullYear()]
@@ -16,7 +18,8 @@ const SATELITE_DEL_CENTRO =
 const COMPROBACIONES = {
   "mapa base (IGN)": TESELA_DEL_CENTRO,
   "satélite (PNOA)": SATELITE_DEL_CENTRO,
-  "contenido de la web": FUENTES.contenido,
+  "contenido (pruebas)": FUENTES.contenido(ENTORNOS.pruebas.web),
+  "contenido (producción)": FUENTES.contenido(ENTORNOS.produccion.web),
   gasolineras: FUENTES.gasolineras,
   trenes: FUENTES.trenes,
   "estaciones de Renfe": FUENTES.estacionesRenfe,

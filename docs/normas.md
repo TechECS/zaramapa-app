@@ -9,8 +9,11 @@ Desde el proyecto de la app solo se edita `zaramapa-app`. Los demás repositorio
 ## Git
 
 1. Rama desde `develop` con prefijo `feat/`, `fix/`, `style/`, `docs/`, `ci/` o `chore/`.
-2. Commits en [Conventional Commits](https://www.conventionalcommits.org/es/) y en español: `tipo(ámbito): descripción`. El título del PR es el del commit principal.
+2. Commits en [Conventional Commits](https://www.conventionalcommits.org/es/) y en español: `tipo(ámbito): descripción`. El título del PR es el del commit principal. Son concisos y explican el qué y el porqué.
+   - Van con el nombre y el correo de la persona responsable, sin coautoría ni otra referencia a la IA. Su uso se puede mencionar en la descripción del PR o en el README.
+   - Nada de `amend`, `rebase` ni `push --force` sin que lo confirme antes la persona responsable.
 3. PR contra `develop`, fusionado con squash y con «Comprobar PR» en verde. Antes, `git merge origin/develop` en la rama.
+   - La rama de un PR se borra sola al fusionarlo (`borrar-ramas-fusionadas.yml`), si no se ha seguido trabajando en ella. Es una norma de todos los repositorios de ZaraMapa: uno nuevo lleva este workflow desde el principio.
 4. Producción no es un merge: `main` avanza hasta `develop` (`git push origin origin/develop:main`), y solo cuando lo pide o lo confirma la persona responsable. Antes, `git merge-base --is-ancestor origin/main origin/develop` debe pasar sin error; si `main` tiene algo que `develop` no, primero se hace `git merge origin/main` en `develop`.
 5. Un conflicto en un archivo generado o copiado no se resuelve eligiendo una versión: se combina el origen y se vuelve a copiar.
 6. En `develop` se puede fusionar sin pedir permiso. Tras fusionar, se avisa a la persona responsable y se comprueba que el APK de pruebas se publica y lleva el cambio.
@@ -48,6 +51,19 @@ Desde el proyecto de la app solo se edita `zaramapa-app`. Los demás repositorio
 - **Lo ya publicado no cambia de aspecto** sin preguntar. Mientras la app sea un prototipo hay más libertad.
 - **Entornos:** «ZaraMapa Pruebas» lleva icono amarillo, línea amarilla y la etiqueta «Pruebas». La app definitiva lleva icono marino y acento naranja.
 - Las decisiones de marca abiertas no se cambian sin preguntar.
+
+## Entornos
+
+Hay dos, y no se mezclan. Lo que cambia entre ellos se define solo en `entornos.json`; el resto del código lo lee de ahí y nunca escribe la dirección de un entorno a mano.
+
+|                                     | App de pruebas    | App definitiva    |
+| ----------------------------------- | ----------------- | ----------------- |
+| Sale de                             | `develop`         | `main`            |
+| Infografías y enlaces de los avisos | Web de pruebas    | Web de producción |
+| Temas de las notificaciones         | `pruebas-…`       | `produccion-…`    |
+| Datos de las capas                  | Web de producción | Web de producción |
+
+Los datos de las capas son los mismos en las dos porque son datos reales de la ciudad, no contenido en revisión.
 
 ## Accesibilidad
 

@@ -1,6 +1,8 @@
 import { ContenidoWeb } from "../src/datos/contenidoWeb";
 import { httpFalso } from "./apoyo";
 
+const WEB = "https://pruebas.example";
+
 const infografia = (cambios: object = {}) => ({
   titulo: "Los puentes",
   url: "/infografias/puentes/",
@@ -10,12 +12,12 @@ const infografia = (cambios: object = {}) => ({
 });
 
 test("mientras la web no publique contenido.json, no hay infografías", async () => {
-  expect(await new ContenidoWeb(httpFalso({})).infografias()).toEqual([]);
+  expect(await new ContenidoWeb(httpFalso({}), WEB).infografias()).toEqual([]);
 });
 
 test("un fallo del servidor no se confunde con que no haya infografías", async () => {
   const http = httpFalso({ contenido: new Error("no hay conexión con el servidor") });
-  await expect(new ContenidoWeb(http).infografias()).rejects.toThrow("conexión");
+  await expect(new ContenidoWeb(http, WEB).infografias()).rejects.toThrow("conexión");
 });
 
 test("ordena por fecha y descarta lo incompleto o de otra web", async () => {
@@ -30,7 +32,8 @@ test("ordena por fecha y descarta lo incompleto o de otra web", async () => {
       ],
     },
   });
-  const lista = await new ContenidoWeb(http).infografias();
+  const lista = await new ContenidoWeb(http, WEB).infografias();
   expect(lista.map((i) => i.titulo)).toEqual(["Nueva", "Los puentes"]);
-  expect(lista[0]!.url).toBe("https://www.zaramapa.es/infografias/b/");
+  expect(lista[0]!.url).toBe(`${WEB}/infografias/b/`);
+  expect(http.pedidas).toEqual([`${WEB}/contenido.json`]);
 });
