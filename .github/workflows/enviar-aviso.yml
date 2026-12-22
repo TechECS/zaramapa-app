@@ -1,0 +1,50 @@
+name: Enviar aviso
+
+# Manda una notificación a quien se haya apuntado en la app. Cómo se usa: docs/notificaciones.md
+# Sin marcar «Enviar de verdad» solo se comprueba que todo está bien.
+on:
+  workflow_dispatch:
+    inputs:
+      tema:
+        description: Aviso
+        type: choice
+        options: [infografias]
+        required: true
+      titulo:
+        description: Título (50 caracteres como máximo)
+        required: true
+      texto:
+        description: Texto (150 caracteres como máximo)
+        required: true
+      enlace:
+        description: Página que se abre al tocarlo (https://www.zaramapa.es/…)
+        required: false
+      enviar:
+        description: Enviar de verdad
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency: enviar-aviso
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Comprobar y enviar
+        env:
+          FIREBASE_CUENTA_SERVICIO: ${{ secrets.FIREBASE_CUENTA_SERVICIO }}
+          ENTORNO: pruebas # cuando exista la app definitiva, aquí se podrá elegir
+          TEMA: ${{ inputs.tema }}
+          TITULO: ${{ inputs.titulo }}
+          TEXTO: ${{ inputs.texto }}
+          ENLACE: ${{ inputs.enlace }}
+          ENVIAR: ${{ inputs.enviar }}
+        run: node scripts/notificaciones/enviar.mjs

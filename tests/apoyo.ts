@@ -1,5 +1,6 @@
-import type { Almacen, ClienteHttp } from "../src/aplicacion/puertos";
+import type { Almacen, ClienteHttp, ServicioNotificaciones } from "../src/aplicacion/puertos";
 import type { Capa, Elemento } from "../src/dominio/capa";
+import type { Tema } from "../src/dominio/notificacion";
 
 /** Responde lo que corresponda a la primera clave que aparezca en la dirección. */
 export function httpFalso(
@@ -54,3 +55,16 @@ export const punto = (properties: object, coordinates = [-0.88, 41.65]) => ({
   properties,
 });
 export const coleccion = (...features: object[]) => ({ type: "FeatureCollection", features });
+
+export const TEMA: Tema = { clave: "a", nombre: "Tema A", descripcion: "Prueba", icono: "chart" };
+
+export class NotificacionesFalsas implements ServicioNotificaciones {
+  permiso = true;
+  readonly ordenes: string[] = [];
+  constructor(readonly disponible = true) {}
+  permitidas = async () => this.permiso;
+  pedirPermiso = async () => this.permiso;
+  apuntar = async ({ clave }: Tema) => void this.ordenes.push(`+${clave}`);
+  borrar = async ({ clave }: Tema) => void this.ordenes.push(`-${clave}`);
+  alTocar = () => () => undefined;
+}
