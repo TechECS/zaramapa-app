@@ -8,6 +8,7 @@ import { crearServicios } from "./src/composicion";
 import type { Encuadre, Infografia, MapaDePost } from "./src/dominio/infografia";
 import { BarraPestanas, type ClavePestana } from "./src/interfaz/componentes/BarraPestanas";
 import { Cabecera } from "./src/interfaz/componentes/Cabecera";
+import { PantallaAlertas } from "./src/interfaz/pantallas/PantallaAlertas";
 import { PantallaCerca } from "./src/interfaz/pantallas/PantallaCerca";
 import { PantallaInfografias } from "./src/interfaz/pantallas/PantallaInfografias";
 import { PantallaMapa, type Seleccion } from "./src/interfaz/pantallas/PantallaMapa";
@@ -113,6 +114,7 @@ export default function App() {
                 alVolver={cerrarPost}
               />
             )}
+            {pestana === "alertas" && <PantallaAlertas />}
             {pestana === "mas" && <PantallaMas />}
           </View>
           <BarraPestanas activa={pestana} alCambiar={cambiarPestana} />

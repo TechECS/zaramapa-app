@@ -20,6 +20,7 @@ La app de [ZaraMapa](https://www.zaramapa.es): lo que pasa en Zaragoza, en el ma
 | Mapa                                                   | 14 capas de «Día a día», con ficha y datos en directo                          |
 | Cerca                                                  | Lo más próximo a tu posición, a 300 m, 500 m o 1 km                            |
 | Infografías                                            | Lo publicado en la web de cada entorno ([`contenido.json`](docs/contenido.md)) |
+| Alertas                                                | Lista de espera del servicio para periodistas                                  |
 | Explorar Zaragoza                                      | Las capas publicadas en `contenido.json`, con sus datos                        |
 | Zona regulada, antenas, zonas inundables y tarjeta bus | Pendientes                                                                     |
 | Google Play                                            | Más adelante                                                                   |

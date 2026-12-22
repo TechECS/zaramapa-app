@@ -12,6 +12,7 @@ import type { Contenido } from "../src/aplicacion/puertos";
 import { PantallaPost } from "../src/interfaz/pantallas/PantallaPost";
 import type { Post } from "../src/dominio/infografia";
 import { InvitacionAviso } from "../src/interfaz/componentes/InvitacionAviso";
+import { FormularioAlertas } from "../src/interfaz/componentes/FormularioAlertas";
 import { PantallaInfografias } from "../src/interfaz/pantallas/PantallaInfografias";
 import { SeccionNotificaciones } from "../src/interfaz/componentes/SeccionNotificaciones";
 import { AlmacenMemoria, NotificacionesFalsas, capaFalsa, elemento, TEMA } from "./apoyo";
@@ -20,10 +21,10 @@ jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
 
-test("la barra tiene las cuatro secciones y avisa del cambio", async () => {
+test("la barra tiene las cinco secciones y avisa del cambio", async () => {
   const alCambiar = jest.fn();
   await render(<BarraPestanas activa="mapa" alCambiar={alCambiar} />);
-  expect(screen.getAllByRole("tab")).toHaveLength(4);
+  expect(screen.getAllByRole("tab")).toHaveLength(5);
   await fireEvent.press(screen.getByText("Infografías"));
   expect(alCambiar).toHaveBeenCalledWith("infografias");
 });
@@ -61,6 +62,7 @@ function serviciosFalsos(
     ubicacion: { actual: async () => ({ estado: "sin-permiso" as const }) },
     publicaciones: new Publicaciones({ publicado: async () => contenido }, catalogo),
     notificaciones: new GestorNotificaciones([TEMA], notificaciones, new AlmacenMemoria()),
+    alertas: { apuntar: jest.fn(async () => undefined) },
   };
 }
 
@@ -223,4 +225,40 @@ test("«Explorar Zaragoza» enseña las capas publicadas", async () => {
   expect(await screen.findByText("Historia")).toBeTruthy();
   await fireEvent.press(screen.getByText("zonas"));
   expect(gestor.leer().activas).toEqual(["zonas"]);
+});
+
+test("el formulario de alertas dice qué falta, envía lo elegido y lo confirma", async () => {
+  const servicios = serviciosFalsos(new NotificacionesFalsas());
+  await render(
+    <ProveedorServicios servicios={servicios}>
+      <FormularioAlertas />
+    </ProveedorServicios>,
+  );
+  const enviar = () => fireEvent.press(screen.getByText("Avisarme cuando esté disponible"));
+  await enviar();
+  expect(screen.getByText("Marca al menos un tipo de evento.")).toBeTruthy();
+  await fireEvent.press(screen.getByText("Obras"));
+  await fireEvent.press(screen.getByText("Anual"));
+  expect(screen.getByText("35 €/año")).toBeTruthy();
+  await enviar();
+  expect(screen.getByText("Escribe un correo válido.")).toBeTruthy();
+  await fireEvent.changeText(screen.getByLabelText("Correo electrónico"), "ana@medio.example");
+  await enviar();
+  expect(servicios.alertas.apuntar).not.toHaveBeenCalled();
+  await fireEvent.press(screen.getByRole("checkbox"));
+
+  servicios.alertas.apuntar.mockRejectedValueOnce(new Error("no hay conexión con el servidor"));
+  await enviar();
+  expect(await screen.findByText(/No se ha podido enviar: no hay conexión/)).toBeTruthy();
+  await enviar();
+  expect(await screen.findByText("¡Apuntado!")).toBeTruthy();
+  expect(servicios.alertas.apuntar).toHaveBeenLastCalledWith({
+    email: "ana@medio.example",
+    tipos: ["obras"],
+    zona: "ciudad",
+    plan: "anual",
+    medio: "",
+    comentario: "",
+    consentimiento: true,
+  });
 });

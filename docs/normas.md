@@ -76,5 +76,6 @@ Los datos de las capas son los mismos en las dos porque son datos reales de la c
 - Cada capa declara su fuente, que se ve en la ficha y en «Más».
 - Antes de añadir una fuente se comprueba que su licencia permite usarla.
 - La ubicación se pide solo al usarla y no sale del teléfono. No hay cuentas, anuncios ni analítica.
+- El formulario de «Alertas» es lo único que recoge datos personales: exige consentimiento y enlaza la política de privacidad. No se envían registros de prueba a la lista de espera real.
 - Las notificaciones vienen desactivadas y cada tema se elige por separado. Nadie envía una sin que lo confirme la persona responsable.
 - Algunos servicios públicos no responden fuera de España. Antes de dar uno por roto, se prueba desde España.

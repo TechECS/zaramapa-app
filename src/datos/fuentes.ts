@@ -8,6 +8,7 @@ export const INCIDENCIAS_WEB = "https://obraseincidenciaszaragoza.es";
 export const FUENTES = {
   /** `web` es la del entorno de la app (`entornos.json`). */
   contenido: (web: string) => `${web}/contenido.json`,
+  listaEspera: (web: string) => `${web}/api/lista-espera`,
   copia: (nombre: string) => `${WEB}/assets/datos/${nombre}.geojson`,
   gasolineras: `${WEB}/api/gasolineras`,
   gasolinerasMinisterio:

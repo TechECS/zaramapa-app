@@ -82,6 +82,12 @@ tocar Cerrar; sleep 1; tocar "Ir a mi ubicación"; sleep 20; viva; capturar 3-ma
 tocar Cerca; sleep 25; viva; capturar 4-cerca
 tocar Infografías; sleep 5; viva; capturar 5-infografias
 tocar Avisarme; sleep 8; viva; capturar 5-infografias-con-aviso
+tocar Alertas; sleep 3; viva; capturar 5b-alertas
+# Con el teclado abierto se tiene que seguir viendo lo que se escribe. No se envía nada
+adb shell input swipe 540 1800 540 700 600; sleep 2; capturar 5c-alertas-formulario
+adb shell input swipe 540 1800 540 700 600; sleep 2
+tocar "nombre@medio.es"; sleep 3; viva; capturar 5d-alertas-teclado
+adb shell input keyevent KEYCODE_BACK; sleep 2
 tocar Más; sleep 3; viva; capturar 6-mas
 tocar Cerca; sleep 8; adb shell input tap 540 760; sleep 12; viva; capturar 7-ficha
 
