@@ -1,6 +1,6 @@
 import { Camera, Images, Map, UserLocation, type CameraRef } from "@maplibre/maplibre-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Alert, BackHandler, StyleSheet, View } from "react-native";
+import { BackHandler, StyleSheet, View } from "react-native";
 import type { Elemento } from "../../dominio/capa";
 import { CENTRO, ZONA, type Coordenada } from "../../dominio/geografia";
 import { COLOR } from "../../marca/tema";
@@ -49,6 +49,7 @@ export function PantallaMapa({ visible, seleccion, alSeleccionar }: Props) {
   const [panel, setPanel] = useState<"capas" | "info" | null>(null);
   const [base, setBase] = useState<ClaveBase>("mapa");
   const [conPosicion, setConPosicion] = useState(false);
+  const [avisoPosicion, setAvisoPosicion] = useState<AvisoMapa | null>(null);
   const [vista, setVista] = useState<Vista>({
     centro: CENTRO,
     zoom: ZOOM_INICIAL,
@@ -93,17 +94,20 @@ export function PantallaMapa({ visible, seleccion, alSeleccionar }: Props) {
   }, [visible, seleccion, alSeleccionar]);
 
   const situarme = async () => {
+    setAvisoPosicion({ texto: "Buscando tu ubicación…" });
     const resultado = await ubicacion.actual();
     if (resultado.estado === "ok") {
+      setAvisoPosicion(null);
       setConPosicion(true);
       irA(resultado.posicion, ZOOM_CERCA);
     } else {
-      Alert.alert(
-        "No sabemos dónde estás",
-        resultado.estado === "sin-permiso"
-          ? "Da permiso de ubicación a ZaraMapa en los ajustes del teléfono."
-          : "Comprueba que la ubicación del teléfono está encendida.",
-      );
+      setAvisoPosicion({
+        texto:
+          resultado.estado === "sin-permiso"
+            ? "Para situarte en el mapa, da permiso de ubicación a ZaraMapa en los ajustes del teléfono."
+            : "No sabemos dónde estás. Comprueba que la ubicación del teléfono está encendida.",
+        fallo: true,
+      });
     }
   };
 
@@ -202,7 +206,7 @@ export function PantallaMapa({ visible, seleccion, alSeleccionar }: Props) {
       </View>
 
       <View style={estilos.inferior} pointerEvents="box-none">
-        <AvisosMapa avisos={avisos} />
+        <AvisosMapa avisos={avisoPosicion ? [...avisos, avisoPosicion] : avisos} />
         <View style={estilos.atribucion} pointerEvents="none">
           <Texto style={estilos.textoAtribucion}>{BASES[base].atribucion}</Texto>
         </View>
