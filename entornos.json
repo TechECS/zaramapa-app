@@ -1,0 +1,14 @@
+{
+  "pruebas": {
+    "nombre": "ZaraMapa Pruebas",
+    "id": "es.zaramapa.app.pruebas",
+    "fondo": "amarillo",
+    "web": "https://zgz.techecs.eu"
+  },
+  "produccion": {
+    "nombre": "ZaraMapa",
+    "id": "es.zaramapa.app",
+    "fondo": "marino",
+    "web": "https://www.zaramapa.es"
+  }
+}

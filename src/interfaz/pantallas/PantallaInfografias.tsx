@@ -13,9 +13,10 @@ import { COLOR } from "../../marca/tema";
 import { Aviso } from "../componentes/Aviso";
 import { InvitacionAviso } from "../componentes/InvitacionAviso";
 import { Texto } from "../componentes/Texto";
+import { web } from "../entorno";
 import { useServicios } from "../servicios";
 
-const WEB_INFOGRAFIAS = "https://www.zaramapa.es/infografias/";
+const WEB_INFOGRAFIAS = `${web}/infografias/`;
 
 type Estado = { fase: "cargando" } | { fase: "error" } | { fase: "lista"; lista: Infografia[] };
 
@@ -95,6 +96,6 @@ const estilos = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLOR.linea,
   },
-  imagen: { width: "100%", aspectRatio: 4 / 5, backgroundColor: COLOR.arena },
+  imagen: { width: "100%", aspectRatio: 1200 / 630, backgroundColor: COLOR.arena },
   textos: { padding: 14, gap: 4 },
 });

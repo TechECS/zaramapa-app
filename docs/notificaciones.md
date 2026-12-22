@@ -7,7 +7,7 @@ Se envían a mano desde GitHub y las entrega Firebase Cloud Messaging, un servic
 ## Enviar un aviso
 
 1. Abre [Enviar aviso](https://github.com/TechECS/zaramapa-app/actions/workflows/enviar-aviso.yml) y toca «Run workflow».
-2. Escribe el título, el texto y el enlace de la página publicada. El enlace debe empezar por `https://www.zaramapa.es/`.
+2. Escribe el título, el texto y el enlace de la página publicada. Del enlace basta la ruta, como `/infografias/…`: se completa con la web del entorno.
 3. Déjalo **sin** marcar «Enviar de verdad» y ejecútalo: Firebase comprueba el mensaje y no lo entrega.
 4. Si sale en verde, repítelo con «Enviar de verdad» marcado.
 

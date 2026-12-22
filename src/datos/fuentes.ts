@@ -1,11 +1,13 @@
 /** Direcciones de los servicios que usa la app, en un solo sitio. */
-export const WEB = "https://www.zaramapa.es";
+/** Los datos de las capas son los mismos en los dos entornos: siempre salen de la web de producción. */
+const WEB = "https://www.zaramapa.es";
 const AYUNTAMIENTO = "https://www.zaragoza.es/sede/servicio";
 const URBANISMO = `${AYUNTAMIENTO}/urbanismo-infraestructuras`;
 export const INCIDENCIAS_WEB = "https://obraseincidenciaszaragoza.es";
 
 export const FUENTES = {
-  contenido: `${WEB}/contenido.json`,
+  /** `web` es la del entorno de la app (`entornos.json`). */
+  contenido: (web: string) => `${web}/contenido.json`,
   copia: (nombre: string) => `${WEB}/assets/datos/${nombre}.geojson`,
   gasolineras: `${WEB}/api/gasolineras`,
   gasolinerasMinisterio:

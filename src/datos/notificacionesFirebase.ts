@@ -3,16 +3,15 @@ import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 import type { ServicioNotificaciones } from "../aplicacion/puertos";
 import type { Tema } from "../dominio/notificacion";
-import { WEB } from "./fuentes";
 
 const { entorno, notificaciones } = Constants.expoConfig?.extra ?? {};
 
 /** Cada app tiene sus temas: un aviso de pruebas no llega a la definitiva. */
 const temaFirebase = ({ clave }: Tema) => `${entorno}-${clave}`;
 
-function enlaceDe(respuesta: Notifications.NotificationResponse): string | null {
+function enlaceDe(respuesta: Notifications.NotificationResponse, web: string): string | null {
   const enlace = respuesta.notification.request.content.data?.enlace;
-  return typeof enlace === "string" && enlace.startsWith(`${WEB}/`) ? enlace : null;
+  return typeof enlace === "string" && enlace.startsWith(`${web}/`) ? enlace : null;
 }
 
 /**
@@ -22,7 +21,7 @@ function enlaceDe(respuesta: Notifications.NotificationResponse): string | null 
 export class NotificacionesFirebase implements ServicioNotificaciones {
   readonly disponible = Platform.OS === "android" && notificaciones === true;
 
-  constructor() {
+  constructor(private readonly web: string) {
     if (!this.disponible) return;
     // Sin esto, un aviso que llega con la app abierta no se vería
     Notifications.setNotificationHandler({
@@ -61,7 +60,7 @@ export class NotificacionesFirebase implements ServicioNotificaciones {
       if (!respuesta || !id || id === atendida) return;
       atendida = id;
       Notifications.clearLastNotificationResponse();
-      const enlace = enlaceDe(respuesta);
+      const enlace = enlaceDe(respuesta, this.web);
       if (enlace) oyente(enlace);
     };
     const escucha = Notifications.addNotificationResponseReceivedListener(atender);

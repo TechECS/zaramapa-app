@@ -31,6 +31,10 @@ viva() {
     adb logcat -d -s AndroidRuntime ReactNativeJS DEBUG | tail -60
     return 1
   fi
+  if adb logcat -d -s ActivityManager:E | grep "ANR in $APP"; then
+    echo "::error::La app se ha quedado bloqueada"
+    return 1
+  fi
 }
 
 trap 'adb logcat -d > capturas/registro.txt || true' EXIT
@@ -38,6 +42,9 @@ trap 'adb logcat -d > capturas/registro.txt || true' EXIT
 adb install "$APK"
 adb shell pm grant "$APP" android.permission.ACCESS_FINE_LOCATION
 adb shell pm grant "$APP" android.permission.ACCESS_COARSE_LOCATION
+adb shell pm grant "$APP" android.permission.POST_NOTIFICATIONS
+# Que un fallo de otra app del emulador no tape la pantalla. Los de esta los detecta «viva»
+adb shell settings put global hide_error_dialogs 1
 adb emu geo fix -0.8773 41.6561
 adb logcat -c
 adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 > /dev/null
@@ -49,6 +56,7 @@ tocar Cerrar; sleep 20; viva; capturar 3-mapa-con-capas
 
 tocar Cerca; sleep 25; viva; capturar 4-cerca
 tocar Infografías; sleep 5; viva; capturar 5-infografias
+tocar Avisarme; sleep 8; viva; capturar 5-infografias-con-aviso
 tocar Más; sleep 3; viva; capturar 6-mas
 tocar Cerca; sleep 8; adb shell input tap 540 760; sleep 12; viva; capturar 7-ficha
 

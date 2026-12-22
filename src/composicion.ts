@@ -24,6 +24,7 @@ import { ContenidoWeb } from "./datos/contenidoWeb";
 import { NotificacionesFirebase } from "./datos/notificacionesFirebase";
 import { UbicacionDispositivo } from "./datos/ubicacionDispositivo";
 import { TEMAS } from "./dominio/notificacion";
+import { web } from "./interfaz/entorno";
 
 export interface Servicios {
   catalogo: CatalogoCapas;
@@ -60,7 +61,7 @@ export function crearServicios(): Servicios {
     catalogo,
     gestor: new GestorCapas(catalogo, almacen, CAPAS_INICIALES),
     ubicacion: new UbicacionDispositivo(),
-    contenido: new ContenidoWeb(http),
-    notificaciones: new GestorNotificaciones(TEMAS, new NotificacionesFirebase(), almacen),
+    contenido: new ContenidoWeb(http, web),
+    notificaciones: new GestorNotificaciones(TEMAS, new NotificacionesFirebase(web), almacen),
   };
 }

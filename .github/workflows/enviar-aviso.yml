@@ -17,7 +17,7 @@ on:
         description: Texto (150 caracteres como máximo)
         required: true
       enlace:
-        description: Página que se abre al tocarlo (https://www.zaramapa.es/…)
+        description: Página que se abre al tocarlo (por ejemplo, /infografias/…)
         required: false
       enviar:
         description: Enviar de verdad
