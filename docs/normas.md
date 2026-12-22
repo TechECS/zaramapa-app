@@ -7,7 +7,7 @@ Son las del proyecto ZaraMapa (el `CLAUDE.md` de la web y la guía de marca), ap
 1. Rama desde `develop` con prefijo `feat/`, `fix/`, `style/`, `docs/`, `ci/` o `chore/`.
 2. Commits en [Conventional Commits](https://www.conventionalcommits.org/es/) y en español: `tipo(ámbito): descripción`. El título del PR es el del commit principal.
 3. PR contra `develop`, fusionado con squash y con «Comprobar PR» en verde. Antes, `git merge origin/develop` en la rama.
-4. Producción no es un merge: `main` avanza hasta `develop` (`git push origin origin/develop:main`), y solo cuando lo pide o lo confirma la persona responsable.
+4. Producción no es un merge: `main` avanza hasta `develop` (`git push origin origin/develop:main`), y solo cuando lo pide o lo confirma la persona responsable. Antes, `git merge-base --is-ancestor origin/main origin/develop` debe pasar sin error; si `main` tiene algo que `develop` no, primero se hace `git merge origin/main` en `develop`.
 5. Un conflicto en un archivo generado o copiado no se resuelve eligiendo una versión: se combina el origen y se regenera (`npm run recursos` o `scripts/sincronizar.mjs`).
 6. En `develop` se puede fusionar sin pedir permiso. Tras fusionar, se avisa a la persona responsable y se comprueba que el APK de pruebas se publica y lleva el cambio.
 7. El repositorio y la app son públicos: ni claves, ni datos personales, ni contenido de ZaraMapa sin publicar, ni detalles técnicos o de seguridad de los entornos.
@@ -22,11 +22,11 @@ Son las del proyecto ZaraMapa (el `CLAUDE.md` de la web y la guía de marca), ap
 - **Los fallos se dicen.** Si una fuente no responde, se avisa y se conserva lo que ya se veía. Nunca se enseña un dato inventado o caducado como si fuera actual.
 - **Lo que se copia no se edita.** Ni la lógica de la web, ni la marca, ni lo generado (`marcadores.generado.ts`, `assets/`).
 - Antes de terminar, `npm run comprobar` sin errores. Lo nuevo lleva su test.
-- Si cambia la interfaz, se revisan las capturas del Android simulado (Actions → APK de pruebas → «capturas»).
+- Si cambia la interfaz, se revisa a unos 412 px de ancho y se miran las capturas del Android simulado (Actions → APK de pruebas → «capturas»).
 
 ## Marca
 
-- **Colores:** solo los de `src/marca/tema.ts`, cada uno para su función. Un color nuevo se añade primero a la guía.
+- **Colores:** solo los de `src/marca/tema.ts`, cada uno para su función. Un color, un icono o un logo nuevo se añade primero en `zaramapa-marca` y llega aquí sincronizado.
 
   | Color                    | En la app                                                           |
   | ------------------------ | ------------------------------------------------------------------- |
