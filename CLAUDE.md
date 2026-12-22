@@ -7,7 +7,7 @@ Para Claude y para cualquier persona que trabaje en el repositorio. Resumen: el 
 - Ramas desde `develop`, Conventional Commits en español y PR con squash. `main` es producción y solo avanza si la persona responsable lo pide.
 - `dominio` no depende de nada; `aplicacion`, solo de `dominio`; `interfaz` no importa `datos`. Las implementaciones se eligen en `src/composicion.ts`.
 - Una capa nueva es un archivo en `src/datos/capas/` más su registro, con su test en `tests/`.
-- Las copias de la web y de la marca (`sincronizado.lock.json`) no se editan aquí.
+- Las copias de la web y de la marca (`sincronizado.lock.json` y `marca.lock.json`) no se editan aquí.
 - Solo los colores de `src/marca/tema.ts` y los iconos de la marca; nunca emojis. Única excepción: el panel de llegadas. Un estado nunca se indica solo con el color, y lo que se toca mide al menos 44 px.
 - El repositorio y la app son públicos: nada de claves, datos personales, contenido de ZaraMapa sin publicar ni detalles técnicos o de seguridad de los entornos.
 - En `develop` se puede fusionar avisando y comprobando después el APK de pruebas.

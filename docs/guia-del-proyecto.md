@@ -41,13 +41,14 @@ Todas las direcciones están en `src/datos/fuentes.ts`.
 
 ## Cómo llega a la app lo que se publica en la web
 
-| Qué                                          | Cómo                                                                            |
-| -------------------------------------------- | ------------------------------------------------------------------------------- |
-| Datos de una capa que ya existe              | Solo, al renovarse                                                              |
-| Una infografía                               | Sola, cuando la web genere `contenido.json` (pendiente). La app ya sabe leerlo  |
-| Una capa de «Explorar Zaragoza»              | Sola, cuando esas capas estén descritas como datos y no como código (pendiente) |
-| Una capa nueva de «Día a día»                | Con un cambio en este repositorio y una versión nueva                           |
-| Un cambio de marca o de la lógica compartida | Con `scripts/sincronizar.mjs` y una versión nueva                               |
+| Qué                               | Cómo                                                                                         |
+| --------------------------------- | -------------------------------------------------------------------------------------------- |
+| Datos de una capa que ya existe   | Solo, al renovarse                                                                           |
+| Una infografía                    | Sola, cuando la web genere `contenido.json` (pendiente). La app ya sabe leerlo               |
+| Una capa de «Explorar Zaragoza»   | Sola, cuando esas capas estén descritas como datos y no como código (pendiente)              |
+| Una capa nueva de «Día a día»     | Con un cambio en este repositorio y una versión nueva                                        |
+| Un cambio de marca                | Con un PR automático de `zaramapa-marca` a `develop`. Se ve al instalar la versión siguiente |
+| Un cambio en la lógica compartida | Con `scripts/sincronizar.mjs` y una versión nueva                                            |
 
 Los borradores y lo programado no llegan a la app hasta que se publican en la web.
 
