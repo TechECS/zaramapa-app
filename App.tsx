@@ -2,7 +2,7 @@ import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { AppState, StyleSheet, View } from "react-native";
+import { AppState, Linking, StyleSheet, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { crearServicios } from "./src/composicion";
 import { BarraPestanas, type ClavePestana } from "./src/interfaz/componentes/BarraPestanas";
@@ -40,6 +40,22 @@ export default function App() {
     return () => {
       clearInterval(reloj);
       oyente.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    const { notificaciones } = servicios;
+    void notificaciones.iniciar();
+    // El permiso se puede cambiar en los ajustes de Android mientras la app está en segundo plano
+    const oyente = AppState.addEventListener("change", (estado) => {
+      if (estado === "active") void notificaciones.revisarPermiso();
+    });
+    const dejarDeEscuchar = notificaciones.alTocar(
+      (enlace) => void Linking.openURL(enlace).catch(() => undefined),
+    );
+    return () => {
+      oyente.remove();
+      dejarDeEscuchar();
     };
   }, []);
 

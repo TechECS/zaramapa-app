@@ -17,6 +17,8 @@ const ENTORNOS = {
 
 const entorno = process.env.APP_ENTORNO === "produccion" ? "produccion" : "pruebas";
 const { nombre, id, fondo } = ENTORNOS[entorno];
+// Datos del proyecto de Firebase. No está en el repositorio: sin él, la app funciona pero no recibe avisos
+const firebase = process.env.GOOGLE_SERVICES_FILE || undefined;
 const numeroDeCompilacion = Number(process.env.APP_COMPILACION ?? 1);
 
 const config: ExpoConfig = {
@@ -32,6 +34,7 @@ const config: ExpoConfig = {
   android: {
     package: id,
     versionCode: numeroDeCompilacion,
+    googleServicesFile: firebase,
     adaptiveIcon: {
       foregroundImage: `./assets/marca/adaptable-${entorno}.png`,
       backgroundColor: fondo,
@@ -54,6 +57,8 @@ const config: ExpoConfig = {
     "@maplibre/maplibre-react-native",
     "expo-font",
     "./plugins/conGlifos",
+    "./plugins/conAvisosVoluntarios",
+    ["expo-notifications", { icon: "./assets/marca/notificacion.png", color: color("naranja") }],
     [
       "expo-location",
       {
@@ -72,7 +77,7 @@ const config: ExpoConfig = {
     // Comprime las bibliotecas nativas: el APK que se descarga ocupa bastante menos
     ["expo-build-properties", { android: { useLegacyPackaging: true } }],
   ],
-  extra: { entorno },
+  extra: { entorno, notificaciones: !!firebase },
 };
 
 export default config;

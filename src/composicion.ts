@@ -1,6 +1,7 @@
 // Único sitio donde se eligen las implementaciones. El resto del código recibe lo que necesita ya montado.
 import { CatalogoCapas } from "./aplicacion/catalogoCapas";
 import { GestorCapas } from "./aplicacion/gestorCapas";
+import { GestorNotificaciones } from "./aplicacion/gestorNotificaciones";
 import type { RepositorioContenido, ServicioUbicacion } from "./aplicacion/puertos";
 import { AlmacenDispositivo } from "./datos/almacenDispositivo";
 import { capaBizi } from "./datos/capas/bizi";
@@ -20,13 +21,16 @@ import {
 import { capaBus, capaTranvia } from "./datos/capas/transporteUrbano";
 import { ClienteFetch } from "./datos/clienteHttp";
 import { ContenidoWeb } from "./datos/contenidoWeb";
+import { NotificacionesFirebase } from "./datos/notificacionesFirebase";
 import { UbicacionDispositivo } from "./datos/ubicacionDispositivo";
+import { TEMAS } from "./dominio/notificacion";
 
 export interface Servicios {
   catalogo: CatalogoCapas;
   gestor: GestorCapas;
   ubicacion: ServicioUbicacion;
   contenido: RepositorioContenido;
+  notificaciones: GestorNotificaciones;
 }
 
 /** Orden en el que salen en «Capas». */
@@ -50,11 +54,13 @@ const CAPAS_INICIALES = ["gasolineras", "bizi"];
 
 export function crearServicios(): Servicios {
   const http = new ClienteFetch();
+  const almacen = new AlmacenDispositivo();
   const catalogo = new CatalogoCapas(CAPAS.map((crear) => crear(http)));
   return {
     catalogo,
-    gestor: new GestorCapas(catalogo, new AlmacenDispositivo(), CAPAS_INICIALES),
+    gestor: new GestorCapas(catalogo, almacen, CAPAS_INICIALES),
     ubicacion: new UbicacionDispositivo(),
     contenido: new ContenidoWeb(http),
+    notificaciones: new GestorNotificaciones(TEMAS, new NotificacionesFirebase(), almacen),
   };
 }

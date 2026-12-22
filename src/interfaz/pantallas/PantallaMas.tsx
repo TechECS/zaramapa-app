@@ -1,5 +1,6 @@
 import { ScrollView, StyleSheet, View } from "react-native";
 import { BotonEnlace } from "../componentes/BotonEnlace";
+import { SeccionNotificaciones } from "../componentes/SeccionNotificaciones";
 import { Texto } from "../componentes/Texto";
 import { esPruebas, version } from "../entorno";
 import { useServicios } from "../servicios";
@@ -9,6 +10,7 @@ export function PantallaMas() {
   return (
     <ScrollView contentContainerStyle={estilos.contenido}>
       <Texto variante="titulo">Más</Texto>
+      <SeccionNotificaciones />
       <View style={estilos.enlaces}>
         <BotonEnlace texto="ZaraMapa en la web" icono="map" url="https://www.zaramapa.es" />
         <BotonEnlace

@@ -56,4 +56,5 @@ Son las del proyecto ZaraMapa (el `CLAUDE.md` de la web y la guía de marca), ap
 - Cada capa declara su fuente, que se ve en la ficha y en «Más».
 - Antes de añadir una fuente se comprueba que su licencia permite usarla.
 - La ubicación se pide solo al usarla y no sale del teléfono. No hay cuentas, anuncios ni analítica.
+- Las notificaciones vienen desactivadas y cada tema se elige por separado. Nadie envía una sin que lo confirme la persona responsable.
 - Algunos servicios públicos no responden fuera de España. Antes de dar uno por roto, se prueba desde España.

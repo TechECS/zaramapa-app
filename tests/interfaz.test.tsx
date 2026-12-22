@@ -5,7 +5,9 @@ import { PanelCapas } from "../src/interfaz/componentes/PanelCapas";
 import { ProveedorServicios } from "../src/interfaz/servicios";
 import { CatalogoCapas } from "../src/aplicacion/catalogoCapas";
 import { GestorCapas } from "../src/aplicacion/gestorCapas";
-import { AlmacenMemoria, capaFalsa, elemento } from "./apoyo";
+import { GestorNotificaciones } from "../src/aplicacion/gestorNotificaciones";
+import { SeccionNotificaciones } from "../src/interfaz/componentes/SeccionNotificaciones";
+import { AlmacenMemoria, NotificacionesFalsas, capaFalsa, elemento, TEMA } from "./apoyo";
 
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
@@ -40,15 +42,24 @@ test("la ficha enseña los datos fijos y los que llegan en directo", async () =>
   expect(await screen.findByText("Parque Goya")).toBeTruthy();
 });
 
-test("el panel enciende una capa al tocarla", async () => {
-  const catalogo = new CatalogoCapas([capaFalsa("bus", { nombre: "Autobús" })]);
-  const gestor = new GestorCapas(catalogo, new AlmacenMemoria(), []);
-  const servicios = {
+function serviciosFalsos(
+  notificaciones: NotificacionesFalsas,
+  catalogo = new CatalogoCapas([]),
+  gestor = new GestorCapas(catalogo, new AlmacenMemoria(), []),
+) {
+  return {
     catalogo,
     gestor,
     ubicacion: { actual: async () => ({ estado: "sin-permiso" as const }) },
     contenido: { infografias: async () => [] },
+    notificaciones: new GestorNotificaciones([TEMA], notificaciones, new AlmacenMemoria()),
   };
+}
+
+test("el panel enciende una capa al tocarla", async () => {
+  const catalogo = new CatalogoCapas([capaFalsa("bus", { nombre: "Autobús" })]);
+  const gestor = new GestorCapas(catalogo, new AlmacenMemoria(), []);
+  const servicios = serviciosFalsos(new NotificacionesFalsas(), catalogo, gestor);
   await render(
     <ProveedorServicios servicios={servicios}>
       <PanelCapas visible alCerrar={jest.fn()} />
@@ -56,4 +67,31 @@ test("el panel enciende una capa al tocarla", async () => {
   );
   await fireEvent.press(screen.getByText("Autobús"));
   expect(gestor.leer().activas).toEqual(["bus"]);
+});
+
+test("el aviso se activa al tocarlo y, sin permiso, se explica cómo darlo", async () => {
+  const servicio = new NotificacionesFalsas();
+  servicio.permiso = false;
+  await render(
+    <ProveedorServicios servicios={serviciosFalsos(servicio)}>
+      <SeccionNotificaciones />
+    </ProveedorServicios>,
+  );
+  await fireEvent.press(screen.getByRole("switch"));
+  expect(await screen.findByText("Abrir ajustes")).toBeTruthy();
+  expect(screen.getByRole("switch")).not.toBeChecked();
+
+  servicio.permiso = true;
+  await fireEvent.press(screen.getByRole("switch"));
+  expect(screen.getByRole("switch")).toBeChecked();
+  expect(screen.queryByText("Abrir ajustes")).toBeNull();
+});
+
+test("si la compilación no puede recibir avisos, no se ofrecen", async () => {
+  await render(
+    <ProveedorServicios servicios={serviciosFalsos(new NotificacionesFalsas(false))}>
+      <SeccionNotificaciones />
+    </ProveedorServicios>,
+  );
+  expect(screen.queryByRole("switch")).toBeNull();
 });
