@@ -7,7 +7,7 @@ import { capaCargaDescarga, capaParkings, capaRecarga } from "../src/datos/capas
 import { capaBus, capaTranvia, leerTitulo } from "../src/datos/capas/transporteUrbano";
 import { puntos } from "../src/interfaz/mapa/geojson";
 import { MARCADORES } from "../src/interfaz/mapa/marcadores.generado";
-import { coleccion, httpFalso, punto } from "./apoyo";
+import { coleccion, elemento, httpFalso, punto } from "./apoyo";
 
 const gasolinera = (id: string, precio: string) => ({
   IDEESS: id,
@@ -239,4 +239,17 @@ test("puntos fijos: las filas vacías no salen y el marcador cambia con la categ
   expect(JSON.stringify(recarga!.bloques)).toContain("4 × CCS2 (94 kW)");
   const [carga] = (await capaCargaDescarga(http).cargar()).elementos;
   expect(carga).toMatchObject({ titulo: "Adolfo Aznar, 7", marcador: "truck-marino" });
+});
+
+test("las etiquetas con la misma prioridad tienen puestos distintos y la de mayor prioridad va encima", () => {
+  const con = (id: string, prioridad: number) => ({
+    ...elemento(id),
+    marcador: "fuel-cielo",
+    etiqueta: { texto: id, prioridad },
+  });
+  const puestos = puntos([con("a", 2), con("b", 1), con("c", 1)]).features.map(
+    (f) => f.properties!.puesto as number,
+  );
+  expect(new Set(puestos).size).toBe(3);
+  expect(puestos[0]).toBe(2);
 });

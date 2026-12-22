@@ -8,21 +8,38 @@ mkdir -p capturas
 
 capturar() { adb exec-out screencap -p > "capturas/$1.png"; }
 
-# Toca el elemento cuyo texto o nombre accesible es $1
-tocar() {
-  local limites x1 y1 x2 y2
-  adb shell uiautomator dump /sdcard/pantalla.xml > /dev/null
-  adb pull -q /sdcard/pantalla.xml capturas/pantalla.xml > /dev/null
-  limites=$(python3 - "$1" <<'PY'
+# Centro del elemento cuyo texto o nombre accesible es $1, o nada si no está en la pantalla
+buscar() {
+  # El volcado falla a veces si la pantalla se está moviendo: cuenta como no encontrado y se reintenta
+  adb shell uiautomator dump /sdcard/pantalla.xml > /dev/null || return 0
+  adb pull -q /sdcard/pantalla.xml capturas/pantalla.xml > /dev/null || return 0
+  python3 - "$1" <<'PY'
 import re, sys, xml.etree.ElementTree as ET
 for n in ET.parse("capturas/pantalla.xml").iter("node"):
     if sys.argv[1] in (n.get("text"), n.get("content-desc")):
-        print(*re.findall(r"\d+", n.get("bounds"))); break
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
+        print((x1 + x2) // 2, (y1 + y2) // 2); break
 PY
-)
-  if [ -z "$limites" ]; then echo "::error::No se encuentra «$1» en la pantalla"; capturar "falta"; return 1; fi
-  read -r x1 y1 x2 y2 <<< "$limites"
-  adb shell input tap $(((x1 + x2) / 2)) $(((y1 + y2) / 2))
+}
+
+# Cierra el aviso «… isn't responding» de otra app del emulador. Si la bloqueada es esta, lo detecta «viva»
+despejar() {
+  local centro
+  centro=$(buscar Wait)
+  # shellcheck disable=SC2086 # son dos números
+  if [ -n "$centro" ]; then adb shell input tap $centro; sleep 2; fi
+}
+
+# Toca el elemento cuyo texto o nombre accesible es $1. Le da unos segundos para aparecer
+tocar() {
+  local centro
+  for _ in 1 2 3 4; do
+    centro=$(buscar "$1")
+    # shellcheck disable=SC2086 # son dos números
+    if [ -n "$centro" ]; then adb shell input tap $centro; return 0; fi
+    despejar; sleep 2
+  done
+  echo "::error::No se encuentra «$1» en la pantalla"; capturar "falta"; return 1
 }
 
 viva() {
@@ -50,7 +67,7 @@ while sleep 3; do adb emu geo fix -0.8773 41.6561 > /dev/null 2>&1 || true; done
 POSICION=$!
 adb logcat -c
 adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 > /dev/null
-sleep 45; viva; capturar 1-mapa
+sleep 45; viva; despejar; capturar 1-mapa
 tocar "Gasolineras: Gasolina 95. Cambiar"; sleep 2; capturar 1b-combustible
 tocar Diésel; sleep 4; capturar 1c-diesel
 tocar "Leyenda e información"; sleep 3; capturar 1d-leyenda
