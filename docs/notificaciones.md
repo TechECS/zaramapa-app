@@ -1,6 +1,6 @@
 # Notificaciones
 
-Quien usa la app elige en «Más» qué avisos quiere. De momento hay uno, **Infografía del mes**, para cuando se publica una nueva con su post y sus capas. Viene desactivado.
+Quien usa la app elige en «Más» qué avisos quiere, y en «Infografías» se le propone activar el suyo. De momento hay uno, **Infografía del mes**, para cuando se publica una nueva con su post y sus capas. Viene desactivado.
 
 Se envían a mano desde GitHub y las entrega Firebase Cloud Messaging, un servicio [gratuito](https://firebase.google.com/pricing) de Google. No hay servidor propio ni lista de usuarios: cada teléfono se apunta a un tema en Firebase.
 

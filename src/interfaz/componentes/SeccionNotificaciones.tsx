@@ -1,14 +1,14 @@
-import { Linking, Pressable, StyleSheet, Switch, View } from "react-native";
+import { Pressable, StyleSheet, Switch, View } from "react-native";
 import { COLOR, TOQUE } from "../../marca/tema";
 import { useEstadoNotificaciones, useServicios } from "../servicios";
 import { Icono } from "./Icono";
-import { Pastilla } from "./Pastilla";
+import { PermisoBloqueado } from "./PermisoBloqueado";
 import { Texto } from "./Texto";
 
 /** Avisos a los que se puede apuntar quien usa la app. */
 export function SeccionNotificaciones() {
   const { notificaciones } = useServicios();
-  const { activos, permitidas } = useEstadoNotificaciones();
+  const { activos } = useEstadoNotificaciones();
   if (!notificaciones.disponible) return null;
 
   return (
@@ -42,12 +42,7 @@ export function SeccionNotificaciones() {
           </Pressable>
         );
       })}
-      {!permitidas && (
-        <View style={estilos.permiso}>
-          <Texto>El teléfono tiene bloqueadas las notificaciones de ZaraMapa.</Texto>
-          <Pastilla activa texto="Abrir ajustes" alPulsar={() => void Linking.openSettings()} />
-        </View>
-      )}
+      <PermisoBloqueado />
       <Texto variante="nota">
         Llegan a través de Firebase, un servicio de Google. No hace falta registrarse, y puedes
         desactivarlas cuando quieras.
@@ -71,11 +66,4 @@ const estilos = StyleSheet.create({
   },
   pulsado: { opacity: 0.8 },
   textos: { flex: 1, gap: 2 },
-  permiso: {
-    gap: 10,
-    padding: 14,
-    borderRadius: 16,
-    alignItems: "flex-start",
-    backgroundColor: COLOR["fondo-atencion"],
-  },
 });

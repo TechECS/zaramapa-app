@@ -11,6 +11,7 @@ import {
 import type { Infografia } from "../../dominio/infografia";
 import { COLOR } from "../../marca/tema";
 import { Aviso } from "../componentes/Aviso";
+import { InvitacionAviso } from "../componentes/InvitacionAviso";
 import { Texto } from "../componentes/Texto";
 import { useServicios } from "../servicios";
 
@@ -29,10 +30,24 @@ export function PantallaInfografias() {
       .catch(() => setEstado({ fase: "error" }));
   }, [contenido]);
   useEffect(pedir, [pedir]);
+  const vacia = estado.fase === "lista" && !estado.lista.length;
 
   return (
     <ScrollView contentContainerStyle={estilos.contenido}>
       <Texto variante="titulo">Infografías</Texto>
+      {/* Mientras no hay ninguna, el aviso es lo más útil de la pantalla: se queda a la vista */}
+      {estado.fase !== "cargando" && (
+        <InvitacionAviso
+          tema="infografias"
+          siempre={vacia}
+          titulo={vacia ? "Entérate de la primera infografía" : "Entérate de cada infografía"}
+          texto={
+            vacia
+              ? "Te llegará una notificación cuando se publique, y después una cada mes."
+              : "Recibe una notificación cada mes, cuando se publique la nueva."
+          }
+        />
+      )}
       {estado.fase === "cargando" && (
         <ActivityIndicator color={COLOR.naranja} accessibilityLabel="Cargando" />
       )}
@@ -44,7 +59,7 @@ export function PantallaInfografias() {
           accion={{ texto: "Probar otra vez", alPulsar: pedir }}
         />
       )}
-      {estado.fase === "lista" && !estado.lista.length && (
+      {vacia && (
         <Aviso
           icono="chart"
           titulo="Aún no hay infografías"

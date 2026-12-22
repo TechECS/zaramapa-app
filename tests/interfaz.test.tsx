@@ -6,6 +6,8 @@ import { ProveedorServicios } from "../src/interfaz/servicios";
 import { CatalogoCapas } from "../src/aplicacion/catalogoCapas";
 import { GestorCapas } from "../src/aplicacion/gestorCapas";
 import { GestorNotificaciones } from "../src/aplicacion/gestorNotificaciones";
+import { InvitacionAviso } from "../src/interfaz/componentes/InvitacionAviso";
+import { PantallaInfografias } from "../src/interfaz/pantallas/PantallaInfografias";
 import { SeccionNotificaciones } from "../src/interfaz/componentes/SeccionNotificaciones";
 import { AlmacenMemoria, NotificacionesFalsas, capaFalsa, elemento, TEMA } from "./apoyo";
 
@@ -94,4 +96,40 @@ test("si la compilación no puede recibir avisos, no se ofrecen", async () => {
     </ProveedorServicios>,
   );
   expect(screen.queryByRole("switch")).toBeNull();
+});
+
+test("la invitación activa el aviso, lo confirma y no vuelve a salir", async () => {
+  const servicios = serviciosFalsos(new NotificacionesFalsas());
+  const invitacion = (
+    <ProveedorServicios servicios={servicios}>
+      <InvitacionAviso tema="a" titulo="Entérate" texto="Prueba" />
+    </ProveedorServicios>
+  );
+  const { unmount } = await render(invitacion);
+  await fireEvent.press(screen.getByText("Avisarme"));
+  expect(screen.getByText("Aviso activado")).toBeTruthy();
+  expect(servicios.notificaciones.leer().activos).toEqual(["a"]);
+
+  await unmount();
+  await render(invitacion);
+  expect(screen.queryByText("Entérate")).toBeNull();
+});
+
+test("sin infografías, el aviso sigue a la vista aunque ya esté activado", async () => {
+  const tema = { ...TEMA, clave: "infografias" };
+  const notificaciones = new GestorNotificaciones(
+    [tema],
+    new NotificacionesFalsas(),
+    new AlmacenMemoria(),
+  );
+  await notificaciones.alternar("infografias");
+  await render(
+    <ProveedorServicios
+      servicios={{ ...serviciosFalsos(new NotificacionesFalsas()), notificaciones }}
+    >
+      <PantallaInfografias />
+    </ProveedorServicios>,
+  );
+  expect(await screen.findByText("Entérate de la primera infografía")).toBeTruthy();
+  expect(screen.getByText("Aviso activado")).toBeTruthy();
 });
