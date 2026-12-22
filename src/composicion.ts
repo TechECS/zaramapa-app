@@ -62,6 +62,6 @@ export function crearServicios(): Servicios {
     gestor: new GestorCapas(catalogo, almacen, CAPAS_INICIALES),
     ubicacion: new UbicacionDispositivo(),
     contenido: new ContenidoWeb(http, web),
-    notificaciones: new GestorNotificaciones(TEMAS, new NotificacionesFirebase(web), almacen),
+    notificaciones: new GestorNotificaciones(TEMAS, new NotificacionesFirebase(), almacen),
   };
 }

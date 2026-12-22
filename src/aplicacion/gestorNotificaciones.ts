@@ -71,8 +71,13 @@ export class GestorNotificaciones {
     this.publicar({ permitidas: permitidas || !this.estado.activos.length });
   }
 
-  alTocar(oyente: (enlace: string) => void): () => void {
-    return this.disponible ? this.servicio.alTocar(oyente) : () => undefined;
+  /** Un tema que esta versión no conoce se ignora: la app se abre donde estaba. */
+  alTocar(oyente: (tema: Tema) => void): () => void {
+    if (!this.disponible) return () => undefined;
+    return this.servicio.alTocar((clave) => {
+      const tema = this.temas.find((t) => t.clave === clave);
+      if (tema) oyente(tema);
+    });
   }
 
   /** No se espera: sin conexión puede tardar, y al abrir la app se repite. */

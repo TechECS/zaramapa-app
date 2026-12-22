@@ -7,7 +7,7 @@ Se envían a mano desde GitHub y las entrega Firebase Cloud Messaging, un servic
 ## Enviar un aviso
 
 1. Abre [Enviar aviso](https://github.com/TechECS/zaramapa-app/actions/workflows/enviar-aviso.yml) y toca «Run workflow».
-2. Escribe el título, el texto y el enlace de la página publicada. Del enlace basta la ruta, como `/infografias/…`: se completa con la web del entorno.
+2. Escribe el título y el texto. Al tocar la notificación se abre la app en la sección del tema: la de «Infografía del mes», en «Infografías».
 3. Déjalo **sin** marcar «Enviar de verdad» y ejecútalo: Firebase comprueba el mensaje y no lo entrega.
 4. Si sale en verde, repítelo con «Enviar de verdad» marcado.
 
@@ -34,7 +34,7 @@ Sin el primer secreto, la app se compila y funciona, pero no ofrece notificacion
 
 ## Añadir otro tipo de aviso
 
-1. Añade el tema a `src/dominio/temas.json`. Su `clave` no se cambia después: es a lo que están apuntados los teléfonos.
+1. Añade el tema a `src/dominio/temas.json`. Su `clave` no se cambia después: es a lo que están apuntados los teléfonos. `seccion` es la pestaña que se abre al tocar la notificación.
 2. Añade la misma clave a las opciones de `.github/workflows/enviar-aviso.yml`. Un test comprueba que coinciden.
 
 La pantalla «Más», el canal de Android y el envío lo recogen solos. Quien tenga una versión anterior de la app no lo verá hasta actualizar.

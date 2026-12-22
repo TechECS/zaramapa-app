@@ -7,6 +7,8 @@ export interface Tema {
   nombre: string;
   descripcion: string;
   icono: NombreIcono;
+  /** Pestaña que se abre al tocar la notificación. */
+  seccion: "mapa" | "cerca" | "infografias" | "mas";
 }
 
 /** La lista está en un JSON porque también la lee el envío (`scripts/notificaciones/enviar.mjs`). */

@@ -13,33 +13,23 @@ const leerJson = (ruta) => JSON.parse(readFileSync(new URL(ruta, import.meta.url
 const ENTORNOS = leerJson("../../entornos.json");
 export const TEMAS = leerJson("../../src/dominio/temas.json").map(({ clave }) => clave);
 
-/** Admite la ruta (/infografias/…) o la dirección entera. Nulo si no es de la web: la app no la abriría. */
-function resolverEnlace(enlace, web) {
-  if (!URL.canParse(enlace, web)) return null;
-  const { origin, href } = new URL(enlace, web);
-  return origin === web ? href : null;
-}
-
 /** Comprueba los datos y prepara el mensaje. Lanza un error con todo lo que haya que corregir. */
-export function crearMensaje({ entorno, tema, titulo = "", texto = "", enlace = "" }) {
-  const limpio = { titulo: titulo.trim(), texto: texto.trim(), enlace: enlace.trim() };
+export function crearMensaje({ entorno, tema, titulo = "", texto = "" }) {
+  const limpio = { titulo: titulo.trim(), texto: texto.trim() };
   const errores = [];
-  const web = Object.hasOwn(ENTORNOS, entorno) ? ENTORNOS[entorno].web : null;
-  if (!web) errores.push(`el entorno «${entorno}» no existe`);
+  if (!Object.hasOwn(ENTORNOS, entorno)) errores.push(`el entorno «${entorno}» no existe`);
   if (!TEMAS.includes(tema)) errores.push(`el tema «${tema}» no existe`);
   for (const [campo, maximo] of Object.entries(MAXIMO)) {
     const largo = [...limpio[campo]].length;
     if (!largo) errores.push(`falta el ${campo}`);
     if (largo > maximo) errores.push(`el ${campo} tiene ${largo} caracteres y caben ${maximo}`);
   }
-  const enlaceFinal = web && limpio.enlace ? resolverEnlace(limpio.enlace, web) : null;
-  if (web && limpio.enlace && !enlaceFinal) errores.push(`el enlace debe ser una página de ${web}`);
   if (errores.length) throw new Error(errores.join("; "));
 
   return {
     topic: `${entorno}-${tema}`,
     notification: { title: limpio.titulo, body: limpio.texto },
-    data: enlaceFinal ? { enlace: enlaceFinal } : {},
+    data: { tema }, // con esto la app sabe qué sección abrir
     // La etiqueta hace que un aviso repetido sustituya al anterior en vez de acumularse
     android: { ttl: VIGENCIA, notification: { channel_id: tema, tag: tema } },
   };
@@ -96,14 +86,13 @@ export async function enviar(mensaje, cuenta, deVerdad) {
   );
 }
 
-async function principal({ ENTORNO, TEMA, TITULO, TEXTO, ENLACE, ENVIAR, ...entorno }) {
+async function principal({ ENTORNO, TEMA, TITULO, TEXTO, ENVIAR, ...entorno }) {
   const deVerdad = ENVIAR === "true";
   const mensaje = crearMensaje({
     entorno: ENTORNO,
     tema: TEMA,
     titulo: TITULO,
     texto: TEXTO,
-    enlace: ENLACE,
   });
   await enviar(mensaje, leerCuenta(entorno.FIREBASE_CUENTA_SERVICIO), deVerdad);
   const resultado = deVerdad

@@ -30,6 +30,6 @@ export interface ServicioNotificaciones {
   pedirPermiso(tema: Tema): Promise<boolean>;
   apuntar(tema: Tema): Promise<void>;
   borrar(tema: Tema): Promise<void>;
-  /** Avisa de la página que hay que abrir cuando se toca una notificación, también si eso abrió la app. */
-  alTocar(oyente: (enlace: string) => void): () => void;
+  /** Avisa de la clave del tema cuando se toca una notificación, también si eso abrió la app. */
+  alTocar(oyente: (tema: string) => void): () => void;
 }

@@ -2,7 +2,7 @@ import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { AppState, Linking, StyleSheet, View } from "react-native";
+import { AppState, StyleSheet, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { crearServicios } from "./src/composicion";
 import { BarraPestanas, type ClavePestana } from "./src/interfaz/componentes/BarraPestanas";
@@ -23,6 +23,7 @@ export default function App() {
   const [listas, fallo] = useFonts(FUENTES);
   const [pestana, setPestana] = useState<ClavePestana>("mapa");
   const [seleccion, setSeleccion] = useState<Seleccion | null>(null);
+  const [avisosAbiertos, setAvisosAbiertos] = useState(0);
   const preparada = listas || !!fallo; // sin la letra de la marca, la app funciona con la del sistema
 
   useEffect(() => {
@@ -50,9 +51,10 @@ export default function App() {
     const oyente = AppState.addEventListener("change", (estado) => {
       if (estado === "active") void notificaciones.revisarPermiso();
     });
-    const dejarDeEscuchar = notificaciones.alTocar(
-      (enlace) => void Linking.openURL(enlace).catch(() => undefined),
-    );
+    const dejarDeEscuchar = notificaciones.alTocar(({ seccion }) => {
+      setPestana(seccion);
+      setAvisosAbiertos((n) => n + 1);
+    });
     return () => {
       oyente.remove();
       dejarDeEscuchar();
@@ -80,7 +82,8 @@ export default function App() {
               alSeleccionar={setSeleccion}
             />
             {pestana === "cerca" && <PantallaCerca alElegir={abrirEnMapa} />}
-            {pestana === "infografias" && <PantallaInfografias />}
+            {/* Cambiar la clave la vuelve a cargar: así sale lo recién publicado aunque ya estuviera abierta */}
+            {pestana === "infografias" && <PantallaInfografias key={avisosAbiertos} />}
             {pestana === "mas" && <PantallaMas />}
           </View>
           <BarraPestanas activa={pestana} alCambiar={setPestana} />
