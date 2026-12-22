@@ -4,7 +4,7 @@
     "id": "es.zaramapa.app.pruebas",
     "fondo": "amarillo",
     "web": "https://zgz.techecs.eu",
-    "configuracion": "https://raw.githubusercontent.com/TechECS/zaramapa-app/refs/heads/feat/configuracion-remota/configuracion/pruebas.json"
+    "configuracion": "https://raw.githubusercontent.com/TechECS/zaramapa-app/develop/configuracion/pruebas.json"
   },
   "produccion": {
     "nombre": "ZaraMapa",
