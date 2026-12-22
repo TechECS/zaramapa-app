@@ -39,6 +39,7 @@ adb install "$APK"
 adb shell pm grant "$APP" android.permission.ACCESS_FINE_LOCATION
 adb shell pm grant "$APP" android.permission.ACCESS_COARSE_LOCATION
 adb emu geo fix -0.8773 41.6561
+adb shell settings put global hide_error_dialogs 1 # los avisos de otras apps del emulador taparían la pantalla
 adb logcat -c
 adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 > /dev/null
 sleep 45; viva; capturar 1-mapa
@@ -50,7 +51,7 @@ tocar Cerrar; sleep 1
 
 tocar Capas; sleep 3; capturar 2-capas
 tocar Incidencias; tocar Parkings; tocar Bizi; sleep 3
-tocar Cerrar; sleep 20; viva; capturar 3-mapa-con-capas
+tocar Cerrar; sleep 1; tocar "Ir a mi ubicación"; sleep 20; viva; capturar 3-mapa-con-capas
 
 tocar Cerca; sleep 25; viva; capturar 4-cerca
 tocar Infografías; sleep 5; viva; capturar 5-infografias

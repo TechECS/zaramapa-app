@@ -91,7 +91,7 @@ function GruposConSuma({ id, unidad }: { id: string; unidad: string }) {
           ],
           "text-font": LETRA_MAPA,
           "text-size": 15,
-          "text-line-height": 0.9,
+          "text-line-height": 1.05,
           "text-allow-overlap": true,
         }}
         paint={{ "text-color": COLOR.blanco }}
