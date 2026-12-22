@@ -191,6 +191,8 @@ for (const [entorno, fondo, color] of [
   escribir(`assets/marca/icono-${entorno}.png`, aPng(icono(fondo, color, 0.74), 1024));
   escribir(`assets/marca/adaptable-${entorno}.png`, aPng(icono(null, color, 0.52), 1024));
 }
+// Android solo usa la silueta del icono de las notificaciones: va en blanco y sin fondo
+escribir("assets/marca/notificacion.png", aPng(icono(null, COLOR.blanco, 0.9), 96));
 
 const logo = leer("assets/marca/logo-blanco.svg");
 const [, anchoLogo, altoLogo] = /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(logo);
@@ -249,4 +251,4 @@ for (const [familia, archivo] of Object.entries(LETRAS_MAPA)) {
     );
 }
 
-console.log(`${nombres.length} marcadores, 4 iconos, el logo y la letra del mapa`);
+console.log(`${nombres.length} marcadores, 5 iconos, el logo y la letra del mapa`);

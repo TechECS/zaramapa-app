@@ -1,5 +1,6 @@
 import type { Coordenada } from "../dominio/geografia";
 import type { Infografia } from "../dominio/infografia";
+import type { Tema } from "../dominio/notificacion";
 
 /** Lo que la aplicación necesita de fuera. Las implementaciones están en `src/datos`. */
 export interface ClienteHttp {
@@ -20,4 +21,15 @@ export interface ServicioUbicacion {
 
 export interface RepositorioContenido {
   infografias(): Promise<Infografia[]>;
+}
+
+export interface ServicioNotificaciones {
+  /** Falso si esta compilación no puede recibir avisos. */
+  readonly disponible: boolean;
+  permitidas(): Promise<boolean>;
+  pedirPermiso(tema: Tema): Promise<boolean>;
+  apuntar(tema: Tema): Promise<void>;
+  borrar(tema: Tema): Promise<void>;
+  /** Avisa de la página que hay que abrir cuando se toca una notificación, también si eso abrió la app. */
+  alTocar(oyente: (enlace: string) => void): () => void;
 }

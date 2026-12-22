@@ -6,7 +6,11 @@ import { SelectorOpcion } from "../src/interfaz/componentes/SelectorOpcion";
 import { ProveedorServicios } from "../src/interfaz/servicios";
 import { CatalogoCapas } from "../src/aplicacion/catalogoCapas";
 import { GestorCapas } from "../src/aplicacion/gestorCapas";
-import { AlmacenMemoria, capaFalsa, elemento } from "./apoyo";
+import { GestorNotificaciones } from "../src/aplicacion/gestorNotificaciones";
+import { InvitacionAviso } from "../src/interfaz/componentes/InvitacionAviso";
+import { PantallaInfografias } from "../src/interfaz/pantallas/PantallaInfografias";
+import { SeccionNotificaciones } from "../src/interfaz/componentes/SeccionNotificaciones";
+import { AlmacenMemoria, NotificacionesFalsas, capaFalsa, elemento, TEMA } from "./apoyo";
 
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
@@ -41,15 +45,24 @@ test("la ficha enseña los datos fijos y los que llegan en directo", async () =>
   expect(await screen.findByText("Parque Goya")).toBeTruthy();
 });
 
-test("el panel enciende una capa al tocarla", async () => {
-  const catalogo = new CatalogoCapas([capaFalsa("bus", { nombre: "Autobús" })]);
-  const gestor = new GestorCapas(catalogo, new AlmacenMemoria(), []);
-  const servicios = {
+function serviciosFalsos(
+  notificaciones: NotificacionesFalsas,
+  catalogo = new CatalogoCapas([]),
+  gestor = new GestorCapas(catalogo, new AlmacenMemoria(), []),
+) {
+  return {
     catalogo,
     gestor,
     ubicacion: { actual: async () => ({ estado: "sin-permiso" as const }) },
     contenido: { infografias: async () => [] },
+    notificaciones: new GestorNotificaciones([TEMA], notificaciones, new AlmacenMemoria()),
   };
+}
+
+test("el panel enciende una capa al tocarla", async () => {
+  const catalogo = new CatalogoCapas([capaFalsa("bus", { nombre: "Autobús" })]);
+  const gestor = new GestorCapas(catalogo, new AlmacenMemoria(), []);
+  const servicios = serviciosFalsos(new NotificacionesFalsas(), catalogo, gestor);
   await render(
     <ProveedorServicios servicios={servicios}>
       <PanelCapas visible base="mapa" alElegirBase={jest.fn()} alCerrar={jest.fn()} />
@@ -79,4 +92,67 @@ test("el selector enseña lo elegido y se pliega al cambiar", async () => {
   await fireEvent.press(screen.getByText("Diésel"));
   expect(alElegir).toHaveBeenCalledWith("diesel");
   expect(screen.queryByText("Diésel")).toBeNull();
+});
+
+test("el aviso se activa al tocarlo y, sin permiso, se explica cómo darlo", async () => {
+  const servicio = new NotificacionesFalsas();
+  servicio.permiso = false;
+  await render(
+    <ProveedorServicios servicios={serviciosFalsos(servicio)}>
+      <SeccionNotificaciones />
+    </ProveedorServicios>,
+  );
+  await fireEvent.press(screen.getByRole("switch"));
+  expect(await screen.findByText("Abrir ajustes")).toBeTruthy();
+  expect(screen.getByRole("switch")).not.toBeChecked();
+
+  servicio.permiso = true;
+  await fireEvent.press(screen.getByRole("switch"));
+  expect(screen.getByRole("switch")).toBeChecked();
+  expect(screen.queryByText("Abrir ajustes")).toBeNull();
+});
+
+test("si la compilación no puede recibir avisos, no se ofrecen", async () => {
+  await render(
+    <ProveedorServicios servicios={serviciosFalsos(new NotificacionesFalsas(false))}>
+      <SeccionNotificaciones />
+    </ProveedorServicios>,
+  );
+  expect(screen.queryByRole("switch")).toBeNull();
+});
+
+test("la invitación activa el aviso, lo confirma y no vuelve a salir", async () => {
+  const servicios = serviciosFalsos(new NotificacionesFalsas());
+  const invitacion = (
+    <ProveedorServicios servicios={servicios}>
+      <InvitacionAviso tema="a" titulo="Entérate" texto="Prueba" />
+    </ProveedorServicios>
+  );
+  const { unmount } = await render(invitacion);
+  await fireEvent.press(screen.getByText("Avisarme"));
+  expect(screen.getByText("Aviso activado")).toBeTruthy();
+  expect(servicios.notificaciones.leer().activos).toEqual(["a"]);
+
+  await unmount();
+  await render(invitacion);
+  expect(screen.queryByText("Entérate")).toBeNull();
+});
+
+test("sin infografías, el aviso sigue a la vista aunque ya esté activado", async () => {
+  const tema = { ...TEMA, clave: "infografias" };
+  const notificaciones = new GestorNotificaciones(
+    [tema],
+    new NotificacionesFalsas(),
+    new AlmacenMemoria(),
+  );
+  await notificaciones.alternar("infografias");
+  await render(
+    <ProveedorServicios
+      servicios={{ ...serviciosFalsos(new NotificacionesFalsas()), notificaciones }}
+    >
+      <PantallaInfografias />
+    </ProveedorServicios>,
+  );
+  expect(await screen.findByText("Entérate de la primera infografía")).toBeTruthy();
+  expect(screen.getByText("Aviso activado")).toBeTruthy();
 });

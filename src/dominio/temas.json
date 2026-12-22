@@ -1,0 +1,8 @@
+[
+  {
+    "clave": "infografias",
+    "nombre": "Infografía del mes",
+    "descripcion": "Un aviso cuando se publica una nueva, con su post y sus capas.",
+    "icono": "chart"
+  }
+]

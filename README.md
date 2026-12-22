@@ -10,6 +10,7 @@ La app de [ZaraMapa](https://www.zaramapa.es): lo que pasa en Zaragoza, en el ma
 
 - [Guía del proyecto](docs/guia-del-proyecto.md): qué es, de dónde salen los datos, cómo llega lo que se publica en la web y el plan.
 - [Normas de ZaraMapa en la app](docs/normas.md): git, código, marca, accesibilidad y datos.
+- [Notificaciones](docs/notificaciones.md): cómo se envía un aviso y qué hay que preparar en Firebase.
 - [Distribución](docs/distribucion.md): Android por GitHub, Google Play más adelante e iPhone con la web.
 
 ## Qué hay y qué falta
@@ -75,12 +76,15 @@ Ramas desde `develop`, Conventional Commits en español y PR con squash. El deta
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | PR                  | Tipos, lint, formato, tests, título y empaquetado (`ci.yml`)                                                                                                      |
 | Cambio en `develop` | Compila el APK, lo recorre en un Android simulado y lo publica en [pruebas](https://github.com/TechECS/zaramapa-app/releases/tag/pruebas) (`android-pruebas.yml`) |
+| A mano              | Envía una notificación a quien se haya apuntado (`enviar-aviso.yml`)                                                                                              |
 
 El APK de pruebas va firmado con la clave de desarrollo de React Native, que es pública: sirve para probar, no para distribuir. La versión definitiva usará una clave propia guardada en los secretos de GitHub.
 
 ## Privacidad
 
 La ubicación se usa solo dentro del teléfono. La app no tiene cuentas, anuncios ni analítica.
+
+Las notificaciones son voluntarias. Al activar una, Firebase (Google) crea un identificador del teléfono para poder entregarla; antes no se crea ninguno. ZaraMapa no guarda quién se ha apuntado.
 
 ## Licencia
 
