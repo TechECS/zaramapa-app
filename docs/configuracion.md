@@ -2,18 +2,21 @@
 
 Algunos valores de la app se cambian sin compilar ni reinstalar: están en un archivo por entorno, y cada app instalada lee el suyo.
 
-| Entorno    | Archivo                                                             | Dirección que lee la app                                                                     |
-| ---------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Pruebas    | [`configuracion/pruebas.json`](../configuracion/pruebas.json)       | https://raw.githubusercontent.com/TechECS/zaramapa-app/develop/configuracion/pruebas.json    |
-| Producción | [`configuracion/produccion.json`](../configuracion/produccion.json) | https://raw.githubusercontent.com/TechECS/zaramapa-app/develop/configuracion/produccion.json |
+| Entorno    | Archivo                                                             | Dirección que lee la app                                                                  |
+| ---------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Pruebas    | [`configuracion/pruebas.json`](../configuracion/pruebas.json)       | https://raw.githubusercontent.com/TechECS/zaramapa-app/develop/configuracion/pruebas.json |
+| Producción | [`configuracion/produccion.json`](../configuracion/produccion.json) | https://raw.githubusercontent.com/TechECS/zaramapa-app/main/configuracion/produccion.json |
 
 La app definitiva aún no existe, pero al compilarla con `APP_ENTORNO=produccion` leerá su archivo sin cambiar nada más.
 
 ## Cambiar un valor
 
-1. Edita el archivo del entorno en una rama y abre un PR contra `develop`. «Comprobar PR» rechaza un valor no válido o una capa que no existe.
-2. Prueba primero en `pruebas.json`. Un cambio en `produccion.json` llega a los usuarios al fusionarlo: **solo se hace si la persona responsable lo pide o lo confirma**.
-3. Al fusionarlo no se compila nada. GitHub tarda hasta 5 minutos en servir el archivo nuevo.
+En pruebas:
+
+1. Edita `configuracion/pruebas.json` en una rama y abre un PR contra `develop`. «Comprobar PR» rechaza un valor no válido o una capa que no existe.
+2. Al fusionarlo llega a las apps de pruebas, sin compilar nada. GitHub tarda hasta 5 minutos en servir el archivo nuevo.
+
+En producción, el cambio se hace en `configuracion/produccion.json` y llega a los usuarios cuando está en `main`, así que **solo se pasa si la persona responsable lo pide o lo confirma**, como todo lo demás. Si es urgente y `develop` lleva cambios que aún no deben salir, va en un PR contra `main` que solo toque ese archivo, y después `main` se fusiona en `develop`.
 
 Para deshacerlo, se revierte el PR.
 

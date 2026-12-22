@@ -26,7 +26,6 @@ Para Claude y para cualquier persona que trabaje en el repositorio. Con este arc
 - Los commits van solo con el nombre y el correo de la persona responsable configurados en Git: sin `Co-authored-by` ni otra referencia a la IA, tampoco en el mensaje del squash. Su uso se puede mencionar en la descripción del PR o en el README.
 - Nada de `amend`, `rebase` ni `push --force` sin que lo confirme antes la persona responsable.
 - En `develop` se puede fusionar avisando y comprobando después el APK de pruebas.
-- `configuracion/produccion.json` también es producción, aunque esté en `develop`: solo se cambia si la persona responsable lo pide o lo confirma.
 - `main` es producción y solo avanza si la persona responsable lo pide o lo confirma.
 - Nadie envía una notificación de verdad sin que lo confirme la persona responsable.
 

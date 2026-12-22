@@ -11,6 +11,6 @@
     "id": "es.zaramapa.app",
     "fondo": "marino",
     "web": "https://www.zaramapa.es",
-    "configuracion": "https://raw.githubusercontent.com/TechECS/zaramapa-app/develop/configuracion/produccion.json"
+    "configuracion": "https://raw.githubusercontent.com/TechECS/zaramapa-app/main/configuracion/produccion.json"
   }
 }

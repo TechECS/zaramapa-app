@@ -16,7 +16,7 @@ Desde el proyecto de la app solo se edita `zaramapa-app`. Los demás repositorio
    - La rama de un PR se borra sola al fusionarlo (`borrar-ramas-fusionadas.yml`), si no se ha seguido trabajando en ella. Es una norma de todos los repositorios de ZaraMapa: uno nuevo lleva este workflow desde el principio.
 4. Producción no es un merge: `main` avanza hasta `develop` (`git push origin origin/develop:main`), y solo cuando lo pide o lo confirma la persona responsable. Antes, `git merge-base --is-ancestor origin/main origin/develop` debe pasar sin error; si `main` tiene algo que `develop` no, primero se hace `git merge origin/main` en `develop`.
 5. Un conflicto en un archivo generado o copiado no se resuelve eligiendo una versión: se combina el origen y se vuelve a copiar.
-6. En `develop` se puede fusionar sin pedir permiso, salvo un cambio en `configuracion/produccion.json`: llega a los usuarios al fusionarlo, así que antes lo pide o lo confirma la persona responsable. Tras fusionar, se avisa a la persona responsable y se comprueba que el APK de pruebas se publica y lleva el cambio.
+6. En `develop` se puede fusionar sin pedir permiso. Tras fusionar, se avisa a la persona responsable y se comprueba que el APK de pruebas se publica y lleva el cambio.
 7. El repositorio y la app son públicos: ni claves, ni datos personales, ni contenido de ZaraMapa sin publicar, ni detalles técnicos o de seguridad de los entornos.
 8. Cada cambio toca solo los archivos necesarios.
 
