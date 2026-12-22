@@ -2,6 +2,10 @@
 
 Son las del proyecto ZaraMapa (el `CLAUDE.md` de la web y la guía de marca), aplicadas a este repositorio. Si algo se contradice, manda la [guía de marca](https://github.com/TechECS/zaramapa-marca/blob/main/brand/brand-guide.md).
 
+## Alcance
+
+Desde el proyecto de la app solo se edita `zaramapa-app`. Los demás repositorios de ZaraMapa se pueden consultar para ver cómo funcionan, preguntando antes a la persona responsable, pero solo para leer. Si la app necesita un cambio en ellos, se pide en el proyecto de Claude «Code:ZaraMapa».
+
 ## Git
 
 1. Rama desde `develop` con prefijo `feat/`, `fix/`, `style/`, `docs/`, `ci/` o `chore/`.
