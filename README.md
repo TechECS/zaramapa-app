@@ -76,6 +76,7 @@ Ramas desde `develop`, Conventional Commits en español y PR con squash. El deta
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | PR                  | Tipos, lint, formato, tests, título y empaquetado (`ci.yml`)                                                                                                      |
 | Cambio en `develop` | Compila el APK, lo recorre en un Android simulado y lo publica en [pruebas](https://github.com/TechECS/zaramapa-app/releases/tag/pruebas) (`android-pruebas.yml`) |
+| PR fusionado        | Borra su rama, si no se ha seguido trabajando en ella (`borrar-ramas-fusionadas.yml`)                                                                             |
 | A mano              | Envía una notificación a quien se haya apuntado (`enviar-aviso.yml`)                                                                                              |
 
 El APK de pruebas va firmado con la clave de desarrollo de React Native, que es pública: sirve para probar, no para distribuir. La versión definitiva usará una clave propia guardada en los secretos de GitHub.

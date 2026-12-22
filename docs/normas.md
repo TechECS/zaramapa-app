@@ -13,6 +13,7 @@ Desde el proyecto de la app solo se edita `zaramapa-app`. Los demás repositorio
    - Van con el nombre y el correo de la persona responsable, sin coautoría ni otra referencia a la IA. Su uso se puede mencionar en la descripción del PR o en el README.
    - Nada de `amend`, `rebase` ni `push --force` sin que lo confirme antes la persona responsable.
 3. PR contra `develop`, fusionado con squash y con «Comprobar PR» en verde. Antes, `git merge origin/develop` en la rama.
+   - La rama de un PR se borra sola al fusionarlo (`borrar-ramas-fusionadas.yml`), si no se ha seguido trabajando en ella. Es una norma de todos los repositorios de ZaraMapa: uno nuevo lleva este workflow desde el principio.
 4. Producción no es un merge: `main` avanza hasta `develop` (`git push origin origin/develop:main`), y solo cuando lo pide o lo confirma la persona responsable. Antes, `git merge-base --is-ancestor origin/main origin/develop` debe pasar sin error; si `main` tiene algo que `develop` no, primero se hace `git merge origin/main` en `develop`.
 5. Un conflicto en un archivo generado o copiado no se resuelve eligiendo una versión: se combina el origen y se vuelve a copiar.
 6. En `develop` se puede fusionar sin pedir permiso. Tras fusionar, se avisa a la persona responsable y se comprueba que el APK de pruebas se publica y lleva el cambio.

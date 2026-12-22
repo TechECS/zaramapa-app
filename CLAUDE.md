@@ -19,6 +19,7 @@ Para Claude y para cualquier persona que trabaje en el repositorio. Con este arc
 ## Git y despliegue
 
 - Ramas desde `develop`, PR contra `develop` y squash, con «Comprobar PR» en verde.
+- La rama de un PR se borra sola al fusionarlo (`borrar-ramas-fusionadas.yml`), si no se ha seguido trabajando en ella. Es una norma de todos los repositorios de ZaraMapa: uno nuevo lleva este workflow desde el principio.
 - [Conventional Commits](https://www.conventionalcommits.org/es/) en español, concisos, que expliquen el qué y el porqué.
 - Los commits van solo con el nombre y el correo de la persona responsable configurados en Git: sin `Co-authored-by` ni otra referencia a la IA, tampoco en el mensaje del squash. Su uso se puede mencionar en la descripción del PR o en el README.
 - Nada de `amend`, `rebase` ni `push --force` sin que lo confirme antes la persona responsable.
