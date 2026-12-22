@@ -1,4 +1,5 @@
 import type { SolicitudAlertas } from "../dominio/alertas";
+import type { Capa } from "../dominio/capa";
 import type { Coordenada } from "../dominio/geografia";
 import type { Infografia } from "../dominio/infografia";
 import type { Tema } from "../dominio/notificacion";
@@ -25,8 +26,14 @@ export interface ServicioUbicacion {
   actual(): Promise<ResultadoUbicacion>;
 }
 
+export interface Contenido {
+  infografias: Infografia[];
+  /** Capas de «Explorar Zaragoza». */
+  capas: Capa[];
+}
+
 export interface RepositorioContenido {
-  infografias(): Promise<Infografia[]>;
+  publicado(): Promise<Contenido>;
 }
 
 export interface ListaEsperaAlertas {

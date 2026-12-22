@@ -7,6 +7,10 @@ import { ProveedorServicios } from "../src/interfaz/servicios";
 import { CatalogoCapas } from "../src/aplicacion/catalogoCapas";
 import { GestorCapas } from "../src/aplicacion/gestorCapas";
 import { GestorNotificaciones } from "../src/aplicacion/gestorNotificaciones";
+import { Publicaciones } from "../src/aplicacion/publicaciones";
+import type { Contenido } from "../src/aplicacion/puertos";
+import { PantallaPost } from "../src/interfaz/pantallas/PantallaPost";
+import type { Post } from "../src/dominio/infografia";
 import { InvitacionAviso } from "../src/interfaz/componentes/InvitacionAviso";
 import { FormularioAlertas } from "../src/interfaz/componentes/FormularioAlertas";
 import { PantallaInfografias } from "../src/interfaz/pantallas/PantallaInfografias";
@@ -50,12 +54,13 @@ function serviciosFalsos(
   notificaciones: NotificacionesFalsas,
   catalogo = new CatalogoCapas([]),
   gestor = new GestorCapas(catalogo, new AlmacenMemoria(), []),
+  contenido: Contenido = { infografias: [], capas: [] },
 ) {
   return {
     catalogo,
     gestor,
     ubicacion: { actual: async () => ({ estado: "sin-permiso" as const }) },
-    contenido: { infografias: async () => [] },
+    publicaciones: new Publicaciones({ publicado: async () => contenido }, catalogo),
     notificaciones: new GestorNotificaciones([TEMA], notificaciones, new AlmacenMemoria()),
     alertas: { apuntar: jest.fn(async () => undefined) },
   };
@@ -152,11 +157,74 @@ test("sin infografías, el aviso sigue a la vista aunque ya esté activado", asy
     <ProveedorServicios
       servicios={{ ...serviciosFalsos(new NotificacionesFalsas()), notificaciones }}
     >
-      <PantallaInfografias />
+      <PantallaInfografias alAbrir={jest.fn()} />
     </ProveedorServicios>,
   );
   expect(await screen.findByText("Entérate de la primera infografía")).toBeTruthy();
   expect(screen.getByText("Aviso activado")).toBeTruthy();
+});
+
+const INFOGRAFIA = {
+  id: "1",
+  titulo: "Los puentes",
+  resumen: "",
+  fecha: "2027-01-01",
+  imagen: "https://pruebas.example/a.png",
+  url: "https://pruebas.example/1/",
+};
+const POST: Post = {
+  tema: "Movilidad",
+  firma: "",
+  cuerpo: [{ tipo: "parrafo", trozos: [{ texto: "El texto del post" }] }],
+  mapa: { capas: ["zonas"], url: "https://pruebas.example/?capas=zonas" },
+};
+
+test("la lista abre el post y su botón lleva al mapa con sus capas", async () => {
+  const infografia = { ...INFOGRAFIA, post: POST };
+  const contenido = { infografias: [infografia], capas: [capaFalsa("zonas")] };
+  const servicios = serviciosFalsos(new NotificacionesFalsas(), undefined, undefined, contenido);
+  const alAbrir = jest.fn();
+  await render(
+    <ProveedorServicios servicios={servicios}>
+      <PantallaInfografias alAbrir={alAbrir} />
+    </ProveedorServicios>,
+  );
+  expect(await screen.findByText("Movilidad · 1 de enero de 2027")).toBeTruthy();
+  await fireEvent.press(screen.getByText("Los puentes"));
+  expect(alAbrir).toHaveBeenCalledWith(infografia);
+
+  const alVerMapa = jest.fn();
+  await render(
+    <ProveedorServicios servicios={servicios}>
+      <PantallaPost
+        infografia={infografia}
+        post={POST}
+        alVerMapa={alVerMapa}
+        alVolver={jest.fn()}
+      />
+    </ProveedorServicios>,
+  );
+  expect(screen.getByText("El texto del post")).toBeTruthy();
+  await fireEvent.press(screen.getByText("Ver en el mapa"));
+  expect(alVerMapa).toHaveBeenCalledWith(POST.mapa);
+});
+
+test("«Explorar Zaragoza» enseña las capas publicadas", async () => {
+  const zonas = capaFalsa("zonas", { categoria: "Explorar Zaragoza", grupo: "Historia" });
+  const catalogo = new CatalogoCapas([]);
+  const gestor = new GestorCapas(catalogo, new AlmacenMemoria(), []);
+  const contenido = { infografias: [], capas: [zonas] };
+  await render(
+    <ProveedorServicios
+      servicios={serviciosFalsos(new NotificacionesFalsas(), catalogo, gestor, contenido)}
+    >
+      <PanelCapas visible base="mapa" alElegirBase={jest.fn()} alCerrar={jest.fn()} />
+    </ProveedorServicios>,
+  );
+  await fireEvent.press(screen.getByText("Explorar Zaragoza"));
+  expect(await screen.findByText("Historia")).toBeTruthy();
+  await fireEvent.press(screen.getByText("zonas"));
+  expect(gestor.leer().activas).toEqual(["zonas"]);
 });
 
 test("el formulario de alertas dice qué falta, envía lo elegido y lo confirma", async () => {

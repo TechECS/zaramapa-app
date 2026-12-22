@@ -1,4 +1,4 @@
-import type { FeatureCollection, MultiLineString, Point } from "geojson";
+import type { FeatureCollection, Geometry, MultiLineString, Point } from "geojson";
 import type { Elemento } from "../../dominio/capa";
 import { COLOR } from "../../marca/tema";
 import { estiloEtiqueta, partesMarcador } from "./marcadores";
@@ -36,10 +36,11 @@ export const puntos = (
   elementos: readonly Elemento[],
   destacado?: string,
 ): FeatureCollection<Point> => {
-  const puesto = puestos(elementos);
+  const conMarcador = elementos.filter((e) => !e.forma);
+  const puesto = puestos(conMarcador);
   return {
     type: "FeatureCollection",
-    features: elementos.map((e) => ({
+    features: conMarcador.map((e) => ({
       type: "Feature",
       geometry: { type: "Point", coordinates: [e.lng, e.lat] },
       properties: propiedades(e, puesto.get(e.id), destacado),
@@ -60,4 +61,20 @@ export const tramos = (elementos: readonly Elemento[]): FeatureCollection<MultiL
         ]
       : [],
   ),
+});
+
+export const formas = (elementos: readonly Elemento[]): FeatureCollection<Geometry> => ({
+  type: "FeatureCollection",
+  features: elementos.flatMap(({ id, forma }) => {
+    if (!forma) return [];
+    const { geometria, ...aspecto } = forma;
+    const clase = geometria.type.replace("Multi", "");
+    return [
+      {
+        type: "Feature" as const,
+        geometry: geometria,
+        properties: { elemento: id, clase, ...aspecto },
+      },
+    ];
+  }),
 });

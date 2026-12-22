@@ -10,6 +10,12 @@ export class CatalogoCapas {
     }
   }
 
+  /** Añade las capas que se conocen al leer la web. Las que ya estaban no se tocan. */
+  registrar(capas: readonly Capa[]): void {
+    for (const capa of capas)
+      if (!this.porClave.has(capa.clave)) this.porClave.set(capa.clave, capa);
+  }
+
   todas(): Capa[] {
     return [...this.porClave.values()];
   }

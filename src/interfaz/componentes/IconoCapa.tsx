@@ -9,6 +9,7 @@ const FAMILIA: Record<Categoria, string> = {
   "Tráfico y aparcamiento": COLOR.naranja,
   Transporte: COLOR.marino,
   Servicios: COLOR.cielo,
+  "Explorar Zaragoza": COLOR.amarillo,
 };
 
 export function IconoCapa({ capa, lado = 26 }: { capa: Capa; lado?: number }) {

@@ -1,5 +1,5 @@
 import { ContenidoWeb } from "../src/datos/contenidoWeb";
-import { httpFalso } from "./apoyo";
+import { coleccion, httpFalso, punto } from "./apoyo";
 
 const WEB = "https://pruebas.example";
 
@@ -12,12 +12,15 @@ const infografia = (cambios: object = {}) => ({
 });
 
 test("mientras la web no publique contenido.json, no hay infografías", async () => {
-  expect(await new ContenidoWeb(httpFalso({}), WEB).infografias()).toEqual([]);
+  expect(await new ContenidoWeb(httpFalso({}), WEB).publicado()).toEqual({
+    infografias: [],
+    capas: [],
+  });
 });
 
 test("un fallo del servidor no se confunde con que no haya infografías", async () => {
   const http = httpFalso({ contenido: new Error("no hay conexión con el servidor") });
-  await expect(new ContenidoWeb(http, WEB).infografias()).rejects.toThrow("conexión");
+  await expect(new ContenidoWeb(http, WEB).publicado()).rejects.toThrow("conexión");
 });
 
 test("ordena por fecha y descarta lo incompleto o de otra web", async () => {
@@ -32,8 +35,76 @@ test("ordena por fecha y descarta lo incompleto o de otra web", async () => {
       ],
     },
   });
-  const lista = await new ContenidoWeb(http, WEB).infografias();
+  const { infografias: lista } = await new ContenidoWeb(http, WEB).publicado();
   expect(lista.map((i) => i.titulo)).toEqual(["Nueva", "Los puentes"]);
   expect(lista[0]!.url).toBe(`${WEB}/infografias/b/`);
   expect(http.pedidas).toEqual([`${WEB}/contenido.json`]);
+});
+
+test("lee el post con su figura y el mapa que abre", async () => {
+  const http = httpFalso({
+    contenido: {
+      infografias: [
+        infografia({
+          tema: "Movilidad",
+          cuerpo: "Un **dato**.",
+          figura: { imagen: "/infografias/puentes.webp", ancho: 100, alto: 200, alt: "Mapa" },
+          mapa: "capas=bizi,motos&vista=41.65,-0.88,13",
+        }),
+        infografia({ url: "/infografias/solo-web/" }),
+      ],
+    },
+  });
+  const { infografias } = await new ContenidoWeb(http, WEB).publicado();
+  expect(infografias[0]!.post).toMatchObject({
+    tema: "Movilidad",
+    figura: { imagen: `${WEB}/infografias/puentes.webp`, proporcion: 0.5, descripcion: "Mapa" },
+    mapa: { capas: ["bizi", "motos"], encuadre: { centro: { lat: 41.65, lng: -0.88 }, zoom: 12 } },
+  });
+  expect(infografias[1]!.post).toBeUndefined();
+});
+
+test("una capa de Explorar trae en los datos el aspecto y la ficha de cada elemento", async () => {
+  const zona = {
+    type: "Feature",
+    geometry: {
+      type: "Polygon",
+      coordinates: [
+        [
+          [-1, 41],
+          [-0.8, 41],
+          [-0.8, 41.4],
+          [-1, 41],
+        ],
+      ],
+    },
+    properties: {
+      titulo: "Zona",
+      color: "#E05A36",
+      filas: [
+        ["Superficie", "3 ha"],
+        ["Nada", ""],
+      ],
+    },
+  };
+  const http = httpFalso({
+    contenido: {
+      capas: [
+        { clave: "zonas", nombre: "Zonas", icono: "no-existe", datos: "/data/app/zonas.geojson" },
+        { clave: "ajena", nombre: "Ajena", datos: "https://otra.example/a.geojson" },
+      ],
+    },
+    "zonas.geojson": coleccion(zona, punto({ titulo: "Sin color" })),
+  });
+  const { capas } = await new ContenidoWeb(http, WEB).publicado();
+  expect(capas.map((c) => [c.clave, c.icono])).toEqual([["zonas", "map"]]);
+  const { elementos } = await capas[0]!.cargar();
+  expect(elementos).toHaveLength(1);
+  expect(elementos[0]).toMatchObject({
+    titulo: "Zona",
+    lat: 41.2,
+    lng: -0.9,
+    bloques: [{ tipo: "filas", filas: [{ etiqueta: "Superficie", valor: "3 ha" }] }],
+    forma: { color: "#E05A36", borde: "#E05A36", grosor: 2 },
+  });
 });

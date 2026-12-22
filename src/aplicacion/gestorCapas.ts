@@ -71,6 +71,13 @@ export class GestorCapas {
     if (!encendida) await this.asegurar(clave);
   }
 
+  /** Deja solo estas capas, sin cambiar las que se recuerdan para la próxima vez. */
+  async mostrarSolo(claves: readonly string[]): Promise<void> {
+    const activas = claves.filter((c) => this.catalogo.obtener(c));
+    this.publicar({ activas });
+    await Promise.all(activas.map((clave) => this.asegurar(clave)));
+  }
+
   quitarTodas(): void {
     this.publicar({ activas: [] });
     this.recordar();

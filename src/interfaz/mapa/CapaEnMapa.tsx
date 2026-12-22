@@ -9,7 +9,8 @@ import { useMemo, useRef } from "react";
 import type { NativeSyntheticEvent } from "react-native";
 import type { Capa, Elemento } from "../../dominio/capa";
 import type { Coordenada } from "../../dominio/geografia";
-import { puntos, tramos } from "./geojson";
+import { FormasDeCapa } from "./FormasDeCapa";
+import { formas, puntos, tramos } from "./geojson";
 import { GruposDeCapa } from "./GruposDeCapa";
 import { estiloEtiqueta, type EstiloEtiqueta } from "./marcadores";
 
@@ -44,7 +45,8 @@ interface Props {
   capa: Capa;
   elementos: readonly Elemento[];
   destacado?: string;
-  alElegir: (elemento: Elemento) => void;
+  /** `lugar` es donde se ha tocado: en una zona grande, su centro puede quedar lejos. */
+  alElegir: (elemento: Elemento, lugar: Coordenada) => void;
   alAcercar: (centro: Coordenada, zoom: number) => void;
 }
 
@@ -52,20 +54,22 @@ export function CapaEnMapa({ capa, elementos, destacado, alElegir, alAcercar }: 
   const fuente = useRef<GeoJSONSourceRef>(null);
   const datos = useMemo(() => puntos(elementos, destacado), [elementos, destacado]);
   const lineas = useMemo(() => tramos(elementos), [elementos]);
+  const dibujos = useMemo(() => formas(elementos), [elementos]);
   const etiqueta = estiloEtiqueta(capa.icono);
   const { radio, zoomSueltos } = typeof capa.agrupar === "object" ? GRUPOS_CON_SUMA : GRUPOS;
   const id = `capa-${capa.clave}`;
 
   const alPulsar = async (evento: NativeSyntheticEvent<PressEventWithFeatures>) => {
     evento.stopPropagation();
-    const { features } = evento.nativeEvent;
+    const { features, lngLat } = evento.nativeEvent;
     // Si el toque cae sobre varias, gana la que se ve encima
     const tocado = features.find((f) => f.properties?.destacado) ?? features[0];
     if (!tocado) return;
     const grupo = tocado.properties?.cluster_id as number | undefined;
     if (grupo === undefined) {
       const elemento = elementos.find((e) => e.id === tocado.properties?.elemento);
-      if (elemento) alElegir(elemento);
+      if (elemento)
+        alElegir(elemento, elemento.forma ? { lng: lngLat[0], lat: lngLat[1] } : elemento);
       return;
     }
     if (tocado.geometry.type !== "Point") return;
@@ -76,6 +80,7 @@ export function CapaEnMapa({ capa, elementos, destacado, alElegir, alAcercar }: 
 
   return (
     <>
+      {dibujos.features.length > 0 && <FormasDeCapa id={id} datos={dibujos} alPulsar={alPulsar} />}
       {lineas.features.length > 0 && (
         <GeoJSONSource id={`${id}-tramos`} data={lineas} onPress={alPulsar}>
           <Layer

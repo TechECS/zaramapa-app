@@ -15,16 +15,16 @@ La app de [ZaraMapa](https://www.zaramapa.es): lo que pasa en Zaragoza, en el ma
 
 ## Qué hay y qué falta
 
-|                                                        |                                                                           |
-| ------------------------------------------------------ | ------------------------------------------------------------------------- |
-| Mapa                                                   | 14 capas de «Día a día», con ficha y datos en directo                     |
-| Cerca                                                  | Lo más próximo a tu posición, a 300 m, 500 m o 1 km                       |
-| Infografías                                            | Lo publicado en la web de cada entorno (`contenido.json`)                 |
-| Alertas                                                | Lista de espera del servicio para periodistas                             |
-| Explorar Zaragoza                                      | Pendiente: hoy esas capas son código de la web y hay que pasarlas a datos |
-| Zona regulada, antenas, zonas inundables y tarjeta bus | Pendientes                                                                |
-| Google Play                                            | Más adelante                                                              |
-| App Store                                              | No previsto, pero posible: el código sirve también para iOS               |
+|                                                        |                                                                                |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| Mapa                                                   | 14 capas de «Día a día», con ficha y datos en directo                          |
+| Cerca                                                  | Lo más próximo a tu posición, a 300 m, 500 m o 1 km                            |
+| Infografías                                            | Lo publicado en la web de cada entorno ([`contenido.json`](docs/contenido.md)) |
+| Alertas                                                | Lista de espera del servicio para periodistas                                  |
+| Explorar Zaragoza                                      | Las capas publicadas en `contenido.json`, con sus datos                        |
+| Zona regulada, antenas, zonas inundables y tarjeta bus | Pendientes                                                                     |
+| Google Play                                            | Más adelante                                                                   |
+| App Store                                              | No previsto, pero posible: el código sirve también para iOS                    |
 
 ## Arquitectura
 

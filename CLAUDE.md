@@ -7,6 +7,7 @@ Para Claude y para cualquier persona que trabaje en el repositorio. Con este arc
 | Qué es la app, de dónde salen los datos y el plan           | [docs/guia-del-proyecto.md](docs/guia-del-proyecto.md)      |
 | Arquitectura, desarrollo y qué hace GitHub en cada caso     | [README.md](README.md)                                      |
 | Las normas con detalle                                      | [docs/normas.md](docs/normas.md)                            |
+| Qué recibe la app de la web (`contenido.json`)              | [docs/contenido.md](docs/contenido.md)                      |
 | Notificaciones: preparar Firebase, enviar y añadir un aviso | [docs/notificaciones.md](docs/notificaciones.md)            |
 | Cómo se distribuye                                          | [docs/distribucion.md](docs/distribucion.md)                |
 | Marca                                                       | [zaramapa-marca](https://github.com/TechECS/zaramapa-marca) |
