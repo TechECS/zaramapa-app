@@ -1,30 +1,17 @@
 import { useState } from "react";
-import {
-  Image,
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Image, Pressable, StyleSheet, View } from "react-native";
 import type { Figura } from "../../dominio/infografia";
-import { COLOR, TOQUE } from "../../marca/tema";
-import { BotonRedondo } from "./BotonRedondo";
+import { COLOR } from "../../marca/tema";
 import { Icono } from "./Icono";
 import { Texto } from "./Texto";
+import { VisorFigura } from "./VisorFigura";
 
-const AMPLIACION = 2.5;
-
-/** Imagen con su pie. Al tocarla se ve en grande y se recorre con el dedo. */
+/** Imagen con su pie. Al tocarla se abre en el visor. */
 export function FiguraAmpliable({ figura }: { figura: Figura }) {
   const { imagen, descripcion, pie } = figura;
   const [ampliada, setAmpliada] = useState(false);
   const [medida, setMedida] = useState(4 / 3);
   const proporcion = figura.proporcion ?? medida;
-  const { width } = useWindowDimensions();
-  const { top, bottom } = useSafeAreaInsets();
   return (
     <View style={estilos.figura}>
       <Pressable
@@ -48,30 +35,7 @@ export function FiguraAmpliable({ figura }: { figura: Figura }) {
         </View>
       </Pressable>
       {!!pie && <Texto variante="nota">{pie}</Texto>}
-      <Modal visible={ampliada} animationType="fade" onRequestClose={() => setAmpliada(false)}>
-        <View style={estilos.fondo}>
-          <ScrollView
-            contentContainerStyle={{ paddingTop: top, paddingBottom: bottom + TOQUE * 2 }}
-          >
-            <ScrollView horizontal>
-              <Image
-                source={{ uri: imagen }}
-                accessibilityLabel={descripcion}
-                resizeMethod="none"
-                style={{ width: width * AMPLIACION, aspectRatio: proporcion }}
-              />
-            </ScrollView>
-          </ScrollView>
-          <View style={[estilos.cerrar, { bottom: bottom + 16 }]}>
-            <BotonRedondo
-              estilo="principal"
-              icono="close"
-              nombre="Cerrar la imagen"
-              alPulsar={() => setAmpliada(false)}
-            />
-          </View>
-        </View>
-      </Modal>
+      <VisorFigura figura={figura} visible={ampliada} alCerrar={() => setAmpliada(false)} />
     </View>
   );
 }
@@ -99,6 +63,4 @@ const estilos = StyleSheet.create({
     borderColor: COLOR.blanco,
     backgroundColor: COLOR.marino,
   },
-  fondo: { flex: 1, backgroundColor: COLOR.crema },
-  cerrar: { position: "absolute", right: 16 },
 });

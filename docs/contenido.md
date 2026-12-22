@@ -15,6 +15,7 @@ La app lee un solo archivo, `contenido.json`, de la web de su entorno. Lo genera
       "imagen": "/assets/og/2030-01-ejemplo.png",
       "figura": {
         "imagen": "/assets/infografias/2030-01-ejemplo.webp",
+        "vector": "/assets/infografias/ejemplo.svg",
         "ancho": 1728,
         "alto": 2448,
         "alt": "Descripción para quien no la ve.",
@@ -44,7 +45,7 @@ La app lee un solo archivo, `contenido.json`, de la web de su entorno. Lo genera
 
 - Las direcciones pueden ser rutas de la web. Las que apunten a otra web se descartan, salvo los enlaces del texto y `tiktok`.
 - Obligatorios en una infografía: `titulo`, `fecha`, `url` e `imagen`. Sin `cuerpo`, la app la abre en el navegador, como hasta ahora.
-- `figura.imagen` va en PNG o WebP, a unos 1.700 px de ancho: los SVG de la web pesan demasiado para dibujarlos en el teléfono.
+- `figura.imagen` va en PNG o WebP, a unos 1.700 px de ancho: los SVG de la web pesan demasiado para dibujarlos dentro del post. `figura.vector`, opcional, es ese SVG: se usa al ampliar, para leer los detalles sin que pierdan nitidez.
 - `cuerpo` es el Markdown del post: `##`, `###`, listas con `-`, `>`, negrita, cursiva, enlaces e imágenes en una línea propia, `![descripción](ruta "pie")`. El HTML no se muestra.
 - `mapa` es el mismo texto que usa el enlace de la web. Las capas del día a día se piden con la clave de la web. Una que la app no conozca se ignora.
 - `capas` va en orden: la primera se dibuja encima.
