@@ -2,14 +2,18 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { BotonEnlace } from "../componentes/BotonEnlace";
 import { SeccionNotificaciones } from "../componentes/SeccionNotificaciones";
 import { Texto } from "../componentes/Texto";
-import { esPruebas, version } from "../entorno";
-import { useServicios } from "../servicios";
+import { compilacion, esPruebas, version } from "../entorno";
+import { useServicios, useVersionNueva } from "../servicios";
 
 export function PantallaMas() {
   const { catalogo } = useServicios();
+  const descarga = useVersionNueva();
   return (
     <ScrollView contentContainerStyle={estilos.contenido}>
       <Texto variante="titulo">Más</Texto>
+      {descarga && (
+        <BotonEnlace principal texto="Descargar la versión nueva" icono="arrow" url={descarga} />
+      )}
       <SeccionNotificaciones />
       <View style={estilos.enlaces}>
         <BotonEnlace texto="ZaraMapa en la web" icono="map" url="https://www.zaramapa.es" />
@@ -42,7 +46,7 @@ export function PantallaMas() {
       </View>
       <Texto variante="nota">
         Versión {version}
-        {esPruebas ? " de pruebas" : ""}
+        {esPruebas ? " de pruebas" : ""}, compilación {compilacion}
       </Texto>
     </ScrollView>
   );

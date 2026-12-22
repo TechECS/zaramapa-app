@@ -1,5 +1,6 @@
 import type { Almacen, ClienteHttp, ServicioNotificaciones } from "../src/aplicacion/puertos";
 import type { Capa, Elemento } from "../src/dominio/capa";
+import type { Configuracion } from "../src/dominio/configuracion";
 import type { Tema } from "../src/dominio/notificacion";
 
 /** Responde lo que corresponda a la primera clave que aparezca en la dirección. */
@@ -55,6 +56,13 @@ export const punto = (properties: object, coordinates = [-0.88, 41.65]) => ({
   properties,
 });
 export const coleccion = (...features: object[]) => ({ type: "FeatureCollection", features });
+
+export const CONFIGURACION: Configuracion = {
+  capas: { alAbrir: ["a"], apagadas: [] },
+  secciones: { apagadas: [] },
+  esperaSegundos: { general: 20, porCapa: { a: 40 } },
+  version: { recomendada: 0, descarga: "https://pruebas.example/app.apk" },
+};
 
 export const TEMA: Tema = {
   clave: "a",

@@ -9,6 +9,7 @@ Para Claude y para cualquier persona que trabaje en el repositorio. Con este arc
 | Las normas con detalle                                      | [docs/normas.md](docs/normas.md)                            |
 | Qué recibe la app de la web (`contenido.json`)              | [docs/contenido.md](docs/contenido.md)                      |
 | Notificaciones: preparar Firebase, enviar y añadir un aviso | [docs/notificaciones.md](docs/notificaciones.md)            |
+| Cambiar valores sin reinstalar la app                       | [docs/configuracion.md](docs/configuracion.md)              |
 | Cómo se distribuye                                          | [docs/distribucion.md](docs/distribucion.md)                |
 | Marca                                                       | [zaramapa-marca](https://github.com/TechECS/zaramapa-marca) |
 
@@ -25,6 +26,7 @@ Para Claude y para cualquier persona que trabaje en el repositorio. Con este arc
 - Los commits van solo con el nombre y el correo de la persona responsable configurados en Git: sin `Co-authored-by` ni otra referencia a la IA, tampoco en el mensaje del squash. Su uso se puede mencionar en la descripción del PR o en el README.
 - Nada de `amend`, `rebase` ni `push --force` sin que lo confirme antes la persona responsable.
 - En `develop` se puede fusionar avisando y comprobando después el APK de pruebas.
+- `configuracion/produccion.json` también es producción, aunque esté en `develop`: solo se cambia si la persona responsable lo pide o lo confirma.
 - `main` es producción y solo avanza si la persona responsable lo pide o lo confirma.
 - Nadie envía una notificación de verdad sin que lo confirme la persona responsable.
 
@@ -32,7 +34,7 @@ Para Claude y para cualquier persona que trabaje en el repositorio. Con este arc
 
 - Principios SOLID y código limpio. `dominio` no depende de nada; `aplicacion`, solo de `dominio`; `interfaz` no importa `datos`. Las implementaciones se eligen en `src/composicion.ts`.
 - Una capa nueva es un archivo en `src/datos/capas/` más su registro, con su test en `tests/`.
-- Lo que cambia entre pruebas y producción se define solo en `entornos.json`.
+- Lo que cambia entre pruebas y producción se define solo en `entornos.json` y, si debe poder cambiarse sin reinstalar la app, en `configuracion/`.
 - Expo cambia mucho entre versiones: consulta la documentación de la que se usa (https://docs.expo.dev/versions/v58.0.0/) y añade dependencias con `npx expo install`.
 - Antes de terminar: `npm run comprobar` sin errores.
 

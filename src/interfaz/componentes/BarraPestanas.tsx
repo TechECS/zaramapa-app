@@ -1,7 +1,9 @@
 import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { estaEncendida } from "../../dominio/configuracion";
 import type { NombreIcono } from "../../marca/glifos";
 import { COLOR, LETRA } from "../../marca/tema";
+import { useConfiguracion } from "../servicios";
 import { Icono } from "./Icono";
 import { Texto } from "./Texto";
 
@@ -22,9 +24,11 @@ interface Props {
 
 export function BarraPestanas({ activa, alCambiar }: Props) {
   const { bottom } = useSafeAreaInsets();
+  const configuracion = useConfiguracion();
+  const pestanas = PESTANAS.filter(({ clave }) => estaEncendida(configuracion, clave));
   return (
     <View accessibilityRole="tablist" style={[estilos.barra, { paddingBottom: bottom }]}>
-      {PESTANAS.map(({ clave, nombre, icono }) => {
+      {pestanas.map(({ clave, nombre, icono }) => {
         const elegida = clave === activa;
         const color = elegida ? COLOR["naranja-oscuro"] : COLOR["gris-texto"];
         return (

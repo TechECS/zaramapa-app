@@ -1,3 +1,4 @@
+import { Linking } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { BarraPestanas } from "../src/interfaz/componentes/BarraPestanas";
 import { Ficha } from "../src/interfaz/componentes/Ficha";
@@ -6,17 +7,27 @@ import { SelectorOpcion } from "../src/interfaz/componentes/SelectorOpcion";
 import { ProveedorServicios } from "../src/interfaz/servicios";
 import { CatalogoCapas } from "../src/aplicacion/catalogoCapas";
 import { GestorCapas } from "../src/aplicacion/gestorCapas";
+import { GestorConfiguracion } from "../src/aplicacion/gestorConfiguracion";
 import { GestorNotificaciones } from "../src/aplicacion/gestorNotificaciones";
 import { Publicaciones } from "../src/aplicacion/publicaciones";
 import type { Contenido } from "../src/aplicacion/puertos";
 import { paginaVisor } from "../src/interfaz/componentes/paginaVisor";
 import { PantallaPost } from "../src/interfaz/pantallas/PantallaPost";
+import type { Configuracion } from "../src/dominio/configuracion";
 import type { Post } from "../src/dominio/infografia";
 import { InvitacionAviso } from "../src/interfaz/componentes/InvitacionAviso";
 import { FormularioAlertas } from "../src/interfaz/componentes/FormularioAlertas";
 import { PantallaInfografias } from "../src/interfaz/pantallas/PantallaInfografias";
 import { SeccionNotificaciones } from "../src/interfaz/componentes/SeccionNotificaciones";
-import { AlmacenMemoria, NotificacionesFalsas, capaFalsa, elemento, TEMA } from "./apoyo";
+import { AvisoVersion } from "../src/interfaz/componentes/AvisoVersion";
+import {
+  AlmacenMemoria,
+  CONFIGURACION,
+  NotificacionesFalsas,
+  capaFalsa,
+  elemento,
+  TEMA,
+} from "./apoyo";
 
 jest.mock("react-native-webview", () => ({ WebView: () => null }));
 jest.mock("react-native-safe-area-context", () => ({
@@ -25,10 +36,58 @@ jest.mock("react-native-safe-area-context", () => ({
 
 test("la barra tiene las cinco secciones y avisa del cambio", async () => {
   const alCambiar = jest.fn();
-  await render(<BarraPestanas activa="mapa" alCambiar={alCambiar} />);
+  await render(
+    <ProveedorServicios servicios={serviciosFalsos(new NotificacionesFalsas())}>
+      <BarraPestanas activa="mapa" alCambiar={alCambiar} />
+    </ProveedorServicios>,
+  );
   expect(screen.getAllByRole("tab")).toHaveLength(5);
   await fireEvent.press(screen.getByText("Infografías"));
   expect(alCambiar).toHaveBeenCalledWith("infografias");
+});
+
+const configuracionFija = (cambios: Partial<Configuracion> = {}) =>
+  new GestorConfiguracion({ publicada: async () => ({}) }, new AlmacenMemoria(), {
+    ...CONFIGURACION,
+    ...cambios,
+  });
+
+test("una sección apagada a distancia sale de la barra; el mapa no se puede apagar", async () => {
+  const servicios = {
+    ...serviciosFalsos(new NotificacionesFalsas()),
+    configuracion: configuracionFija({ secciones: { apagadas: ["alertas", "mapa"] } }),
+  };
+  await render(
+    <ProveedorServicios servicios={servicios}>
+      <BarraPestanas activa="mapa" alCambiar={jest.fn()} />
+    </ProveedorServicios>,
+  );
+  expect(screen.queryByText("Alertas")).toBeNull();
+  expect(screen.getByText("Mapa")).toBeTruthy();
+  expect(screen.getAllByRole("tab")).toHaveLength(4);
+});
+
+test("el aviso de versión nueva sale solo si esta es anterior a la recomendada", async () => {
+  const descarga = "https://pruebas.example/app.apk";
+  const aviso = (recomendada: number) => (
+    <ProveedorServicios
+      servicios={{
+        ...serviciosFalsos(new NotificacionesFalsas()),
+        configuracion: configuracionFija({ version: { recomendada, descarga } }),
+      }}
+    >
+      <AvisoVersion />
+    </ProveedorServicios>
+  );
+  const { unmount } = await render(aviso(0));
+  expect(screen.queryByText("Hay una versión nueva")).toBeNull();
+  await unmount();
+  await render(aviso(1_000_000));
+  const abrir = jest.spyOn(Linking, "openURL").mockResolvedValue();
+  await fireEvent.press(screen.getByText("Descargar"));
+  expect(abrir).toHaveBeenCalledWith(descarga);
+  await fireEvent.press(screen.getByLabelText("Cerrar aviso"));
+  expect(screen.queryByText("Hay una versión nueva")).toBeNull();
 });
 
 test("la ficha enseña los datos fijos y los que llegan en directo", async () => {
@@ -55,10 +114,11 @@ test("la ficha enseña los datos fijos y los que llegan en directo", async () =>
 function serviciosFalsos(
   notificaciones: NotificacionesFalsas,
   catalogo = new CatalogoCapas([]),
-  gestor = new GestorCapas(catalogo, new AlmacenMemoria(), []),
+  gestor = new GestorCapas(catalogo, new AlmacenMemoria(), async () => []),
   contenido: Contenido = { infografias: [], capas: [] },
 ) {
   return {
+    configuracion: configuracionFija(),
     catalogo,
     gestor,
     ubicacion: { actual: async () => ({ estado: "sin-permiso" as const }) },
@@ -70,7 +130,7 @@ function serviciosFalsos(
 
 test("el panel enciende una capa al tocarla", async () => {
   const catalogo = new CatalogoCapas([capaFalsa("bus", { nombre: "Autobús" })]);
-  const gestor = new GestorCapas(catalogo, new AlmacenMemoria(), []);
+  const gestor = new GestorCapas(catalogo, new AlmacenMemoria(), async () => []);
   const servicios = serviciosFalsos(new NotificacionesFalsas(), catalogo, gestor);
   await render(
     <ProveedorServicios servicios={servicios}>
@@ -214,7 +274,7 @@ test("la lista abre el post y su botón lleva al mapa con sus capas", async () =
 test("«Explorar Zaragoza» enseña las capas publicadas", async () => {
   const zonas = capaFalsa("zonas", { categoria: "Explorar Zaragoza", grupo: "Historia" });
   const catalogo = new CatalogoCapas([]);
-  const gestor = new GestorCapas(catalogo, new AlmacenMemoria(), []);
+  const gestor = new GestorCapas(catalogo, new AlmacenMemoria(), async () => []);
   const contenido = { infografias: [], capas: [zonas] };
   await render(
     <ProveedorServicios

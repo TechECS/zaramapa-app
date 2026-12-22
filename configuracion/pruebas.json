@@ -1,0 +1,17 @@
+{
+  "capas": {
+    "alAbrir": ["gasolineras", "camaras"],
+    "apagadas": []
+  },
+  "secciones": {
+    "apagadas": []
+  },
+  "esperaSegundos": {
+    "general": 20,
+    "porCapa": { "gasolineras": 40 }
+  },
+  "version": {
+    "recomendada": 0,
+    "descarga": "https://github.com/TechECS/zaramapa-app/releases/download/pruebas/zaramapa-pruebas.apk"
+  }
+}

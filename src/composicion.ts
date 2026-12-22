@@ -1,9 +1,10 @@
 // Único sitio donde se eligen las implementaciones. El resto del código recibe lo que necesita ya montado.
 import { CatalogoCapas } from "./aplicacion/catalogoCapas";
 import { GestorCapas } from "./aplicacion/gestorCapas";
+import { GestorConfiguracion } from "./aplicacion/gestorConfiguracion";
 import { GestorNotificaciones } from "./aplicacion/gestorNotificaciones";
 import { Publicaciones } from "./aplicacion/publicaciones";
-import type { ListaEsperaAlertas, ServicioUbicacion } from "./aplicacion/puertos";
+import type { ClienteHttp, ListaEsperaAlertas, ServicioUbicacion } from "./aplicacion/puertos";
 import { AlertasWeb } from "./datos/alertasWeb";
 import { AlmacenDispositivo } from "./datos/almacenDispositivo";
 import { capaBizi } from "./datos/capas/bizi";
@@ -22,13 +23,17 @@ import {
 } from "./datos/capas/puntosFijos";
 import { capaBus, capaTranvia } from "./datos/capas/transporteUrbano";
 import { ClienteFetch } from "./datos/clienteHttp";
+import { ConfiguracionRemota } from "./datos/configuracionRemota";
 import { ContenidoWeb } from "./datos/contenidoWeb";
 import { NotificacionesFirebase } from "./datos/notificacionesFirebase";
 import { UbicacionDispositivo } from "./datos/ubicacionDispositivo";
+import type { Capa } from "./dominio/capa";
+import { esperaMs } from "./dominio/configuracion";
 import { TEMAS } from "./dominio/notificacion";
-import { web } from "./interfaz/entorno";
+import { configuracionIncluida, urlConfiguracion, web } from "./interfaz/entorno";
 
 export interface Servicios {
+  configuracion: GestorConfiguracion;
   catalogo: CatalogoCapas;
   gestor: GestorCapas;
   ubicacion: ServicioUbicacion;
@@ -54,16 +59,31 @@ const CAPAS = [
   capaTaxis,
   capaFarmacias,
 ];
-/** Las que salen encendidas cada vez que se abre la app. */
-const CAPAS_INICIALES = ["gasolineras", "camaras"];
 
 export function crearServicios(): Servicios {
-  const http = new ClienteFetch();
   const almacen = new AlmacenDispositivo();
-  const catalogo = new CatalogoCapas(CAPAS.map((crear) => crear(http)));
+  const configuracion = new GestorConfiguracion(
+    new ConfiguracionRemota(new ClienteFetch(), urlConfiguracion),
+    almacen,
+    configuracionIncluida,
+  );
+  const http = new ClienteFetch(() => esperaMs(configuracion.leer()));
+  /** Cada capa tiene su cliente, porque a unas fuentes hay que esperarlas más que a otras. */
+  const montar = (crear: (http: ClienteHttp) => Capa): Capa => {
+    const capa: Capa = crear(new ClienteFetch(() => esperaMs(configuracion.leer(), capa.clave)));
+    return capa;
+  };
+  const catalogo = new CatalogoCapas(CAPAS.map(montar));
+  const gestor = new GestorCapas(catalogo, almacen, async () => {
+    await configuracion.iniciar();
+    return configuracion.leer().capas.alAbrir;
+  });
+  configuracion.suscribir(() => gestor.apagar(configuracion.leer().capas.apagadas));
+  gestor.apagar(configuracion.leer().capas.apagadas);
   return {
+    configuracion,
     catalogo,
-    gestor: new GestorCapas(catalogo, almacen, CAPAS_INICIALES),
+    gestor,
     ubicacion: new UbicacionDispositivo(),
     publicaciones: new Publicaciones(new ContenidoWeb(http, web), catalogo),
     notificaciones: new GestorNotificaciones(TEMAS, new NotificacionesFirebase(), almacen),

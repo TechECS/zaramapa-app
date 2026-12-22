@@ -5,7 +5,12 @@ import { AlmacenMemoria, capaFalsa, elemento } from "./apoyo";
 
 function preparar(capas: Capa[], iniciales: string[] = [], almacen = new AlmacenMemoria()) {
   const reloj = { ahora: 1000 };
-  const gestor = new GestorCapas(new CatalogoCapas(capas), almacen, iniciales, () => reloj.ahora);
+  const gestor = new GestorCapas(
+    new CatalogoCapas(capas),
+    almacen,
+    async () => iniciales,
+    () => reloj.ahora,
+  );
   return { gestor, almacen, reloj };
 }
 
@@ -21,7 +26,7 @@ test("al abrir enciende y carga solo las capas iniciales", async () => {
   expect(gestor.leer().capas.b).toBeUndefined();
 });
 
-test("al volver a abrir salen las iniciales, no las de la última vez", async () => {
+test("al volver a abrir salen las capas que se eligieron, también si no quedó ninguna", async () => {
   const almacen = new AlmacenMemoria();
   // Así lo guardaban las versiones anteriores
   almacen.datos.set("capas", { activas: ["b"], opciones: {} });
@@ -30,9 +35,51 @@ test("al volver a abrir salen las iniciales, no las de la última vez", async ()
   await gestor.iniciar();
   expect(gestor.leer().activas).toEqual(["a"]);
   await gestor.alternar("b");
+  const segunda = preparar(capas, ["a"], almacen).gestor;
+  await segunda.iniciar();
+  expect(segunda.leer().activas).toEqual(["a", "b"]);
+  segunda.quitarTodas();
+  const tercera = preparar(capas, ["a"], almacen).gestor;
+  await tercera.iniciar();
+  expect(tercera.leer().activas).toEqual([]);
+});
+
+test("las capas que enseña un post no se recuerdan", async () => {
+  const capas = [capaFalsa("a"), capaFalsa("b")];
+  const { gestor, almacen } = preparar(capas, ["a"]);
+  await gestor.iniciar();
+  await gestor.mostrarSolo(["b"]);
   const otraVez = preparar(capas, ["a"], almacen).gestor;
   await otraVez.iniciar();
   expect(otraVez.leer().activas).toEqual(["a"]);
+});
+
+test("lo que se toca mientras se abre no lo pisan las capas iniciales", async () => {
+  let resolver: (claves: string[]) => void = () => undefined;
+  const gestor = new GestorCapas(
+    new CatalogoCapas([capaFalsa("a"), capaFalsa("b")]),
+    new AlmacenMemoria(),
+    () => new Promise((r) => (resolver = r)),
+  );
+  const inicio = gestor.iniciar();
+  await gestor.alternar("b");
+  resolver(["a"]);
+  await inicio;
+  expect(gestor.leer().activas).toEqual(["b"]);
+});
+
+test("una capa apagada a distancia desaparece y vuelve cuando se enciende", async () => {
+  const catalogo = new CatalogoCapas([capaFalsa("a"), capaFalsa("b")]);
+  const gestor = new GestorCapas(catalogo, new AlmacenMemoria(), async () => ["a", "b"]);
+  await gestor.iniciar();
+  gestor.apagar(["a"]);
+  expect(gestor.leer().activas).toEqual(["b"]);
+  expect(catalogo.todas().map((c) => c.clave)).toEqual(["b"]);
+  await gestor.alternar("a");
+  expect(gestor.leer().activas).toEqual(["b"]);
+  gestor.apagar([]);
+  await gestor.alternar("a");
+  expect(gestor.leer().activas).toEqual(["b", "a"]);
 });
 
 test("solo vuelve a pedir los datos caducados", async () => {

@@ -20,6 +20,7 @@ const COMPROBACIONES = {
   "satélite (PNOA)": SATELITE_DEL_CENTRO,
   "contenido (pruebas)": FUENTES.contenido(ENTORNOS.pruebas.web),
   "contenido (producción)": FUENTES.contenido(ENTORNOS.produccion.web),
+  "configuración (pruebas)": ENTORNOS.pruebas.configuracion,
   gasolineras: FUENTES.gasolineras,
   trenes: FUENTES.trenes,
   "estaciones de Renfe": FUENTES.estacionesRenfe,
