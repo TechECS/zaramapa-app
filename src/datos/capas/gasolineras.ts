@@ -88,9 +88,9 @@ export function capaGasolineras(http: ClienteHttp): Capa {
           dato: `${eur(barata.p)} €/L`,
         },
         leyenda: [
-          { color: "cielo", texto: `Hasta ${eur(t1)}` },
-          { color: "amarillo", texto: `Hasta ${eur(t2)}` },
-          { color: "naranja-oscuro", texto: "Más" },
+          { color: "cielo", texto: `Barato, hasta ${eur(t1)}` },
+          { color: "amarillo", texto: `Medio, hasta ${eur(t2)}` },
+          { color: "naranja-oscuro", texto: `Caro, más de ${eur(t2)}` },
         ],
         elementos: st.map((e) => {
           const { marcador, tono, distintivo } = TRAMO[ZMGasolineras.tramo(e.p, t1, t2)];

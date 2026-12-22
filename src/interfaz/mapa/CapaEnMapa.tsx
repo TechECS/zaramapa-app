@@ -21,7 +21,7 @@ const GRUPOS_CON_SUMA = { radio: 55, zoomSueltos: 15 };
 /** El dato va siempre con su pastilla: se dibujan juntos y, si se solapan, el de mayor prioridad tapa entero al otro. */
 const disposicion = ({ ancla, letra, texto }: EstiloEtiqueta) =>
   ({
-    "symbol-sort-key": ["get", "prioridad"],
+    "symbol-sort-key": ["get", "puesto"],
     "icon-image": ["get", "fondo"],
     "icon-size": ["get", "escala"],
     "icon-anchor": ancla,
