@@ -66,6 +66,16 @@ for (const [icono, tonos] of Object.entries(MARCADORES))
     escribir(`assets/marcadores/${nombre}@3x.png`, aPng(marcador(icono, COLOR[tono]), 96));
     nombres.push(nombre);
   }
+// ---------- Glifos sueltos, para los puntos de Explorar: la web elige el icono y el color de cada uno ----------
+const glifos = [];
+for (const [icono, trazos] of Object.entries(GLIFOS))
+  for (const color of ["marino", "blanco"]) {
+    const nombre = `glifo-${icono}-${color}`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${COLOR[color]}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${trazos.replaceAll("currentColor", COLOR[color])}</svg>`;
+    escribir(`assets/marcadores/${nombre}@3x.png`, aPng(svg, 72));
+    glifos.push(nombre);
+  }
+
 // ---------- Etiquetas: pastilla con icono y sitio para un dato corto, que escribe el propio mapa ----------
 // Mismas medidas que en la web (.gp y .bizi-mk). Las que usa la interfaz para colocar el texto van a marcadores.generado.ts
 const SOMBRA = `<filter id="sombra" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="1" stdDeviation="1.6" flood-color="${COLOR.marino}" flood-opacity=".5"/></filter>`;
@@ -164,13 +174,11 @@ const ETIQUETAS = {
   train: contador("train"),
 };
 
+const requerir = (lista) =>
+  lista.map((n) => `  "${n}": require("../../../assets/marcadores/${n}.png"),`).join("\n");
 escribir(
   "src/interfaz/mapa/marcadores.generado.ts",
-  `// Generado por scripts/generar-recursos.mjs: no se edita a mano.\nexport const MARCADORES = {\n${nombres
-    .map((n) => `  "${n}": require("../../../assets/marcadores/${n}.png"),`)
-    .join(
-      "\n",
-    )}\n} as const;\n\n/** Cómo se escribe el dato de cada etiqueta. «texto»: su centro respecto al punto que señala, en px. */\nexport const ETIQUETAS = ${JSON.stringify(ETIQUETAS, null, 2)} as const;\n`,
+  `// Generado por scripts/generar-recursos.mjs: no se edita a mano.\nexport const MARCADORES = {\n${requerir(nombres)}\n} as const;\n\n/** De 24 px de lado. */\nexport const GLIFOS = {\n${requerir(glifos)}\n} as const;\n\n/** Cómo se escribe el dato de cada etiqueta. «texto»: su centro respecto al punto que señala, en px. */\nexport const ETIQUETAS = ${JSON.stringify(ETIQUETAS, null, 2)} as const;\n`,
 );
 
 // ---------- Iconos de la app: producción (marino) y pruebas (amarillo), como en la guía de marca ----------

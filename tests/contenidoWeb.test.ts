@@ -1,4 +1,6 @@
 import { ContenidoWeb } from "../src/datos/contenidoWeb";
+import { formas } from "../src/interfaz/mapa/geojson";
+import { GLIFOS } from "../src/interfaz/mapa/marcadores.generado";
 import { coleccion, httpFalso, punto } from "./apoyo";
 
 const WEB = "https://pruebas.example";
@@ -107,4 +109,35 @@ test("una capa de Explorar trae en los datos el aspecto y la ficha de cada eleme
     bloques: [{ tipo: "filas", filas: [{ etiqueta: "Superficie", valor: "3 ha" }] }],
     forma: { color: "#E05A36", borde: "#E05A36", grosor: 2 },
   });
+});
+
+test("un punto de Explorar puede llevar icono y enlace, y una línea, ser discontinua", async () => {
+  const sitio = {
+    titulo: "Sitio",
+    color: "#1D233D",
+    icono: "flag",
+    enlace: { texto: "Ficha", url: "https://otra.example/1" },
+  };
+  const linea = {
+    ...punto({ titulo: "Línea", color: "#C4421F", trazo: [10, 7], enlace: { texto: "x" } }),
+    geometry: {
+      type: "LineString",
+      coordinates: [
+        [-0.88, 41.65],
+        [-0.87, 41.65],
+      ],
+    },
+  };
+  const http = httpFalso({
+    contenido: { capas: [{ clave: "h", nombre: "Ejemplo", datos: "/data/app/h.geojson" }] },
+    "h.geojson": coleccion(punto(sitio), linea),
+  });
+  const { capas } = await new ContenidoWeb(http, WEB).publicado();
+  const { elementos } = await capas[0]!.cargar();
+  expect(elementos[0]).toMatchObject({ marcador: "flag-amarillo", enlaces: [{ texto: "Ficha" }] });
+  expect(elementos[1]!.enlaces).toEqual([]);
+  const [delPunto, deLaLinea] = formas(elementos).features.map((f) => f.properties);
+  expect(GLIFOS).toHaveProperty([delPunto!.glifo]);
+  expect(delPunto!.glifo).toBe("glifo-flag-blanco");
+  expect(deLaLinea).toMatchObject({ clase: "LineString", discontinua: "10,7" });
 });

@@ -46,6 +46,10 @@ export interface Forma {
   opacidad: number;
   grosor: number;
   radio: number;
+  /** Icono que se dibuja dentro de un punto. */
+  icono?: NombreIcono;
+  /** Línea discontinua: px de raya y de hueco. */
+  discontinua?: readonly [number, number];
 }
 
 export interface Elemento extends Coordenada {

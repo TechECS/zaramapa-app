@@ -15,7 +15,7 @@ import { SelectorOpcion } from "../componentes/SelectorOpcion";
 import { Texto } from "../componentes/Texto";
 import { CapaEnMapa } from "../mapa/CapaEnMapa";
 import { BASES, type ClaveBase } from "../mapa/estilo";
-import { MARCADORES } from "../mapa/marcadores.generado";
+import { GLIFOS, MARCADORES } from "../mapa/marcadores.generado";
 import { centroConHueco, enPantalla, type Vista } from "../mapa/vista";
 import { useEstadoCapas, useServicios } from "../servicios";
 
@@ -23,6 +23,7 @@ const ZOOM_INICIAL = 12;
 const ZOOM_CERCA = 15;
 /** Parte de abajo del mapa que tapa la ficha de un sitio. */
 const PARTE_FICHA = 0.45;
+const IMAGENES = { ...MARCADORES, ...GLIFOS };
 const SIN_ELEMENTOS: readonly Elemento[] = [];
 const MARGEN = 0.15;
 const LIMITES: [number, number, number, number] = [
@@ -168,7 +169,7 @@ export function PantallaMapa({ visible, seleccion, encuadre, alSeleccionar }: Pr
           maxZoom={19}
           maxBounds={LIMITES}
         />
-        <Images images={MARCADORES} />
+        <Images images={IMAGENES} />
         {/* La última que se dibuja queda encima: la primera del catálogo */}
         {encendidas.toReversed().map((capa) => (
           <CapaEnMapa

@@ -1,6 +1,6 @@
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import type { ClienteHttp } from "../../aplicacion/puertos";
-import type { Capa, ColorHex, Elemento, EntradaLeyenda, Forma } from "../../dominio/capa";
+import type { Capa, ColorHex, Elemento, Enlace, EntradaLeyenda, Forma } from "../../dominio/capa";
 import type { Coordenada } from "../../dominio/geografia";
 import { glifo, type NombreIcono } from "../../marca/glifos";
 import { cadena, filas } from "../texto";
@@ -11,6 +11,8 @@ const color = (v: unknown): ColorHex | undefined =>
   /^#[0-9a-f]{6}$/i.test(cadena(v)) ? (cadena(v) as ColorHex) : undefined;
 const numero = (v: unknown, defecto: number) =>
   typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : defecto;
+const leerIcono = (v: unknown): NombreIcono | undefined =>
+  glifo(cadena(v) as NombreIcono) ? (cadena(v) as NombreIcono) : undefined;
 const lista = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
 /** Centro del rectángulo que ocupa la geometría. */
@@ -30,6 +32,18 @@ function centro(geometria: Geometry): Coordenada | null {
   return Number.isFinite(sitio.lat) && Number.isFinite(sitio.lng) ? sitio : null;
 }
 
+function leerDiscontinua(v: unknown): Forma["discontinua"] {
+  const [raya, hueco] = lista(v).map((n) => numero(n, 0));
+  return raya && hueco ? [raya, hueco] : undefined;
+}
+
+function leerEnlaces(v: unknown): Enlace[] {
+  const { texto, url } = (v ?? {}) as Record<string, unknown>;
+  return cadena(texto) && /^https?:\/\//.test(cadena(url))
+    ? [{ texto: cadena(texto), url: cadena(url), icono: "arrow" }]
+    : [];
+}
+
 function leerElemento(f: Feature, id: string, icono: NombreIcono): Elemento[] {
   const p = f.properties ?? {};
   const relleno = color(p.color);
@@ -43,6 +57,8 @@ function leerElemento(f: Feature, id: string, icono: NombreIcono): Elemento[] {
     opacidad: Math.min(1, numero(p.opacidad, 0.5)),
     grosor: numero(p.grosor, 2),
     radio: numero(p.radio, 8),
+    icono: leerIcono(p.icono),
+    discontinua: leerDiscontinua(p.trazo),
   };
   const pares = lista(p.filas).flatMap((par): [string, unknown][] =>
     Array.isArray(par) ? [[cadena(par[0]), par[1]]] : [],
@@ -51,10 +67,11 @@ function leerElemento(f: Feature, id: string, icono: NombreIcono): Elemento[] {
     {
       id,
       ...sitio,
-      marcador: `${icono}-amarillo`,
+      marcador: `${forma.icono ?? icono}-amarillo`,
       titulo,
       subtitulo: cadena(p.subtitulo),
       bloques: filas(pares),
+      enlaces: leerEnlaces(p.enlace),
       forma,
     },
   ];
@@ -74,7 +91,7 @@ export function crearCapaExplorar(http: ClienteHttp, v: unknown, web: string): C
   ];
   const datos = ruta.startsWith("/") ? web + ruta : ruta;
   if (!clave || !nombre || !datos.startsWith(`${web}/`)) return null;
-  const icono = glifo(cadena(o.icono) as NombreIcono) ? (cadena(o.icono) as NombreIcono) : ICONO;
+  const icono = leerIcono(o.icono) ?? ICONO;
   const leyenda = lista(o.leyenda).flatMap((e): EntradaLeyenda[] => {
     const entrada = (e ?? {}) as Record<string, unknown>;
     const tono = color(entrada.color);
