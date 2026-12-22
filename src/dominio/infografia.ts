@@ -8,6 +8,8 @@ export interface Trozo {
 
 export interface Figura {
   imagen: string;
+  /** La misma en SVG, para ampliarla sin que pierda nitidez. */
+  vector?: string;
   descripcion: string;
   pie: string;
   /** Ancho entre alto. */

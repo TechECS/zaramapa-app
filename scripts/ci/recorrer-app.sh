@@ -82,6 +82,16 @@ tocar Cerrar; sleep 1; tocar "Ir a mi ubicación"; sleep 20; viva; capturar 3-ma
 tocar Cerca; sleep 25; viva; capturar 4-cerca
 tocar Infografías; sleep 5; viva; capturar 5-infografias
 tocar Avisarme; sleep 8; viva; capturar 5-infografias-con-aviso
+# El post, su visor y su mapa, si la web de pruebas tiene alguna infografía publicada
+adb shell input tap 540 1300; sleep 6; viva; capturar 5-post
+if [ -n "$(buscar "Todas las infografías")" ]; then
+  adb shell input swipe 540 1700 540 900 600; sleep 2
+  tocar Ampliar; sleep 8; viva
+  adb shell input tap 540 1000; adb shell input tap 540 1000; sleep 4; viva; capturar 5-visor
+  tocar "Cerrar la imagen"; sleep 2
+  adb shell input swipe 540 1700 540 700 600; sleep 2
+  tocar "Ver en el mapa"; sleep 20; viva; capturar 5-post-mapa
+fi
 tocar Alertas; sleep 3; viva; capturar 5b-alertas
 # Con el teclado abierto se tiene que seguir viendo lo que se escribe. No se envía nada
 adb shell input swipe 540 1800 540 700 600; sleep 2; capturar 5c-alertas-formulario

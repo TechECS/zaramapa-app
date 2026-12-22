@@ -92,6 +92,7 @@ export class ContenidoWeb implements RepositorioContenido {
     if (!imagen) return undefined;
     return {
       imagen,
+      vector: this.propia(v.vector) || undefined,
       descripcion: cadena(v.alt),
       pie: cadena(v.pie),
       proporcion: Number.isFinite(proporcion) && proporcion > 0 ? proporcion : undefined,

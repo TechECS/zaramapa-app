@@ -9,6 +9,7 @@ import { GestorCapas } from "../src/aplicacion/gestorCapas";
 import { GestorNotificaciones } from "../src/aplicacion/gestorNotificaciones";
 import { Publicaciones } from "../src/aplicacion/publicaciones";
 import type { Contenido } from "../src/aplicacion/puertos";
+import { paginaVisor } from "../src/interfaz/componentes/paginaVisor";
 import { PantallaPost } from "../src/interfaz/pantallas/PantallaPost";
 import type { Post } from "../src/dominio/infografia";
 import { InvitacionAviso } from "../src/interfaz/componentes/InvitacionAviso";
@@ -17,6 +18,7 @@ import { PantallaInfografias } from "../src/interfaz/pantallas/PantallaInfografi
 import { SeccionNotificaciones } from "../src/interfaz/componentes/SeccionNotificaciones";
 import { AlmacenMemoria, NotificacionesFalsas, capaFalsa, elemento, TEMA } from "./apoyo";
 
+jest.mock("react-native-webview", () => ({ WebView: () => null }));
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
@@ -261,4 +263,12 @@ test("el formulario de alertas dice qué falta, envía lo elegido y lo confirma"
     comentario: "",
     consentimiento: true,
   });
+});
+
+test("el visor usa el SVG si lo hay y no deja que un texto se cuele como HTML", () => {
+  const figura = { imagen: "https://pruebas.example/a.webp", descripcion: '"><script>', pie: "" };
+  expect(paginaVisor(figura)).not.toContain("data-vector=");
+  expect(paginaVisor(figura)).toContain('alt="&quot;&gt;&lt;script&gt;"');
+  const vector = "https://pruebas.example/a.svg";
+  expect(paginaVisor({ ...figura, vector })).toContain(`data-vector="${vector}"`);
 });

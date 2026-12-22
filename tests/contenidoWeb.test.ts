@@ -50,7 +50,13 @@ test("lee el post con su figura y el mapa que abre", async () => {
         infografia({
           tema: "Movilidad",
           cuerpo: "Un **dato**.",
-          figura: { imagen: "/infografias/puentes.webp", ancho: 100, alto: 200, alt: "Mapa" },
+          figura: {
+            imagen: "/infografias/puentes.webp",
+            ancho: 100,
+            alto: 200,
+            alt: "Mapa",
+            vector: "https://otra.example/a.svg",
+          },
           mapa: "capas=bizi,motos&vista=41.65,-0.88,13",
         }),
         infografia({ url: "/infografias/solo-web/" }),
@@ -60,7 +66,12 @@ test("lee el post con su figura y el mapa que abre", async () => {
   const { infografias } = await new ContenidoWeb(http, WEB).publicado();
   expect(infografias[0]!.post).toMatchObject({
     tema: "Movilidad",
-    figura: { imagen: `${WEB}/infografias/puentes.webp`, proporcion: 0.5, descripcion: "Mapa" },
+    figura: {
+      imagen: `${WEB}/infografias/puentes.webp`,
+      proporcion: 0.5,
+      descripcion: "Mapa",
+      vector: undefined,
+    },
     mapa: { capas: ["bizi", "motos"], encuadre: { centro: { lat: 41.65, lng: -0.88 }, zoom: 12 } },
   });
   expect(infografias[1]!.post).toBeUndefined();
