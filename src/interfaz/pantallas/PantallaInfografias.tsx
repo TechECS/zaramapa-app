@@ -14,22 +14,27 @@ import { Aviso } from "../componentes/Aviso";
 import { InvitacionAviso } from "../componentes/InvitacionAviso";
 import { Texto } from "../componentes/Texto";
 import { web } from "../entorno";
+import { fechaLarga } from "../fechas";
 import { useServicios } from "../servicios";
 
 const WEB_INFOGRAFIAS = `${web}/infografias/`;
 
 type Estado = { fase: "cargando" } | { fase: "error" } | { fase: "lista"; lista: Infografia[] };
 
-export function PantallaInfografias() {
-  const { contenido } = useServicios();
+interface Props {
+  alAbrir: (infografia: Infografia) => void;
+}
+
+export function PantallaInfografias({ alAbrir }: Props) {
+  const { publicaciones } = useServicios();
   const [estado, setEstado] = useState<Estado>({ fase: "cargando" });
 
   const pedir = useCallback(() => {
-    contenido
+    publicaciones
       .infografias()
       .then((lista) => setEstado({ fase: "lista", lista }))
       .catch(() => setEstado({ fase: "error" }));
-  }, [contenido]);
+  }, [publicaciones]);
   useEffect(pedir, [pedir]);
   const vacia = estado.fase === "lista" && !estado.lista.length;
 
@@ -69,21 +74,33 @@ export function PantallaInfografias() {
         />
       )}
       {estado.fase === "lista" &&
-        estado.lista.map(({ id, titulo, resumen, imagen, url }) => (
-          <Pressable
-            key={id}
-            accessibilityRole="link"
-            onPress={() => void Linking.openURL(url)}
-            style={estilos.tarjeta}
-          >
-            <Image source={{ uri: imagen }} style={estilos.imagen} accessibilityLabel={titulo} />
-            <View style={estilos.textos}>
-              <Texto variante="subtitulo">{titulo}</Texto>
-              {!!resumen && <Texto variante="nota">{resumen}</Texto>}
-            </View>
-          </Pressable>
+        estado.lista.map((infografia) => (
+          <Tarjeta key={infografia.id} infografia={infografia} alAbrir={alAbrir} />
         ))}
     </ScrollView>
+  );
+}
+
+/** Sin el texto del post, la infografía se abre en la web. */
+function Tarjeta({ infografia, alAbrir }: { infografia: Infografia } & Props) {
+  const { titulo, resumen, fecha, imagen, url, post } = infografia;
+  return (
+    <Pressable
+      accessibilityRole={post ? "button" : "link"}
+      onPress={() =>
+        post ? alAbrir(infografia) : void Linking.openURL(url).catch(() => undefined)
+      }
+      style={({ pressed }) => [estilos.tarjeta, pressed && estilos.pulsada]}
+    >
+      <Image source={{ uri: imagen }} style={estilos.imagen} />
+      <View style={estilos.textos}>
+        <Texto variante="nota" color={COLOR["naranja-texto"]}>
+          {[post?.tema, fechaLarga(fecha)].filter(Boolean).join(" · ")}
+        </Texto>
+        <Texto variante="subtitulo">{titulo}</Texto>
+        {!!resumen && <Texto variante="nota">{resumen}</Texto>}
+      </View>
+    </Pressable>
   );
 }
 
@@ -96,6 +113,7 @@ const estilos = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLOR.linea,
   },
+  pulsada: { opacity: 0.8 },
   imagen: { width: "100%", aspectRatio: 1200 / 630, backgroundColor: COLOR.arena },
   textos: { padding: 14, gap: 4 },
 });

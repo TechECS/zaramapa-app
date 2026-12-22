@@ -1,6 +1,6 @@
 import { ScrollView, StyleSheet, View } from "react-native";
 import type { EstadoCapa } from "../../aplicacion/gestorCapas";
-import type { Capa, Elemento, EntradaLeyenda } from "../../dominio/capa";
+import type { Capa, ColorHex, Elemento, EntradaLeyenda } from "../../dominio/capa";
 import { COLOR, LETRA } from "../../marca/tema";
 import { useEstadoCapas, useServicios } from "../servicios";
 import { BotonRedondo } from "./BotonRedondo";
@@ -14,6 +14,8 @@ const LEYENDA_GRUPOS: EntradaLeyenda[] = [
   { color: "amarillo", texto: "De 10 a 99" },
   { color: "naranja", texto: "100 o más" },
 ];
+
+const esHex = (color: string): color is ColorHex => color.startsWith("#");
 
 interface Props {
   visible: boolean;
@@ -66,11 +68,14 @@ function InfoCapa({ capa, estado, alVer, alQuitar }: PropsCapa) {
         </Texto>
         <Pastilla texto="Quitar" activa={false} alPulsar={alQuitar} />
       </View>
+      {!!capa.descripcion && <Texto variante="nota">{capa.descripcion}</Texto>}
       {entradas.length > 0 && (
         <View style={estilos.leyenda}>
           {entradas.map(({ color, texto }) => (
             <View key={texto} style={estilos.entrada}>
-              <View style={[estilos.punto, { backgroundColor: COLOR[color] }]} />
+              <View
+                style={[estilos.punto, { backgroundColor: esHex(color) ? color : COLOR[color] }]}
+              />
               <Texto variante="nota" color={COLOR.marino}>
                 {texto}
               </Texto>

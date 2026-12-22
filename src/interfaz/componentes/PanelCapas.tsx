@@ -1,15 +1,16 @@
-import { useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import type { Capa } from "../../dominio/capa";
 import { COLOR, TOQUE } from "../../marca/tema";
 import { BASES, type ClaveBase } from "../mapa/estilo";
 import { useEstadoCapas, useServicios } from "../servicios";
-import { BotonEnlace } from "./BotonEnlace";
 import { IconoCapa } from "./IconoCapa";
 import { PanelInferior } from "./PanelInferior";
 import { Pastilla } from "./Pastilla";
 import { Texto } from "./Texto";
 
-const SECCIONES = ["Día a día", "Explorar Zaragoza"] as const;
+const EXPLORAR = "Explorar Zaragoza";
+const SECCIONES = ["Día a día", EXPLORAR] as const;
 
 interface Props {
   visible: boolean;
@@ -58,61 +59,78 @@ export function PanelCapas({ visible, base, alElegirBase, alCerrar }: Props) {
             </Pressable>
           ))}
         </View>
-        {seccion === "Día a día" ? <DiaADia /> : <Explorar />}
+        {seccion === EXPLORAR ? <Explorar /> : <DiaADia />}
+        <QuitarTodas />
       </ScrollView>
     </PanelInferior>
   );
 }
 
 function DiaADia() {
-  const { catalogo, gestor } = useServicios();
+  const { catalogo } = useServicios();
+  return catalogo
+    .porCategoria()
+    .filter(({ categoria }) => categoria !== EXPLORAR)
+    .map(({ categoria, capas }) => <Grupo key={categoria} nombre={categoria} capas={capas} />);
+}
+
+function Grupo({ nombre, capas: delGrupo }: { nombre: string; capas: readonly Capa[] }) {
+  const { gestor } = useServicios();
   const { activas, capas } = useEstadoCapas();
   return (
-    <>
-      {catalogo.porCategoria().map(({ categoria, capas: deCategoria }) => (
-        <View key={categoria} style={estilos.grupo}>
-          <Texto variante="seccion" color={COLOR["naranja-oscuro"]}>
-            {categoria}
-          </Texto>
-          <View style={estilos.pastillas}>
-            {deCategoria.map((capa) => {
-              const activa = activas.includes(capa.clave);
-              return (
-                <Pastilla
-                  key={capa.clave}
-                  texto={capa.nombre}
-                  icono={<IconoCapa capa={capa} />}
-                  activa={activa}
-                  cargando={activa && capas[capa.clave]?.fase === "cargando"}
-                  alPulsar={() => void gestor.alternar(capa.clave)}
-                />
-              );
-            })}
-          </View>
-        </View>
-      ))}
-      {activas.length > 0 && (
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => gestor.quitarTodas()}
-          style={({ pressed }) => [estilos.quitar, pressed && estilos.pulsado]}
-        >
-          <Texto variante="fuerte">Quitar todas las capas</Texto>
-        </Pressable>
-      )}
-    </>
+    <View style={estilos.grupo}>
+      <Texto variante="seccion" color={COLOR["naranja-oscuro"]}>
+        {nombre}
+      </Texto>
+      <View style={estilos.pastillas}>
+        {delGrupo.map((capa) => {
+          const activa = activas.includes(capa.clave);
+          return (
+            <Pastilla
+              key={capa.clave}
+              texto={capa.nombre}
+              icono={<IconoCapa capa={capa} />}
+              activa={activa}
+              cargando={activa && capas[capa.clave]?.fase === "cargando"}
+              alPulsar={() => void gestor.alternar(capa.clave)}
+            />
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+function QuitarTodas() {
+  const { gestor } = useServicios();
+  if (!useEstadoCapas().activas.length) return null;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => gestor.quitarTodas()}
+      style={({ pressed }) => [estilos.quitar, pressed && estilos.pulsado]}
+    >
+      <Texto variante="fuerte">Quitar todas las capas</Texto>
+    </Pressable>
   );
 }
 
 function Explorar() {
-  return (
-    <View style={estilos.grupo}>
-      <Texto>
-        Las capas de Explorar llegarán a la app más adelante. Mientras tanto, las tienes en la web.
-      </Texto>
-      <BotonEnlace texto="Abrir en la web" icono="map" url="https://www.zaramapa.es" />
-    </View>
-  );
+  const { publicaciones } = useServicios();
+  const [capas, setCapas] = useState<Capa[] | "cargando" | "error">("cargando");
+  useEffect(() => {
+    publicaciones.capas().then(setCapas, () => setCapas("error"));
+  }, [publicaciones]);
+  if (capas === "cargando")
+    return <ActivityIndicator color={COLOR.naranja} accessibilityLabel="Cargando" />;
+  if (capas === "error")
+    return <Texto>No se pudieron cargar. Comprueba la conexión y vuelve a abrir este panel.</Texto>;
+  if (!capas.length)
+    return <Texto>Aún no hay ninguna. Las nuevas se publican junto a cada infografía.</Texto>;
+  const grupos = [...new Set(capas.map((c) => c.grupo ?? ""))];
+  return grupos.map((grupo) => (
+    <Grupo key={grupo} nombre={grupo} capas={capas.filter((c) => (c.grupo ?? "") === grupo)} />
+  ));
 }
 
 const estilos = StyleSheet.create({

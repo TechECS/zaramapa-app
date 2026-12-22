@@ -4,19 +4,21 @@ import { COLOR, LETRA, TOQUE } from "../../marca/tema";
 import { Icono } from "./Icono";
 import { Texto } from "./Texto";
 
-interface Props {
+type Props = {
   texto: string;
-  url: string;
   icono: NombreIcono;
   principal?: boolean;
-}
+} & ({ url: string } | { alPulsar: () => void });
 
-export function BotonEnlace({ texto, url, icono, principal }: Props) {
+export function BotonEnlace({ texto, icono, principal, ...destino }: Props) {
   const color = principal ? COLOR.blanco : COLOR.marino;
   return (
     <Pressable
-      accessibilityRole="link"
-      onPress={() => void Linking.openURL(url).catch(() => undefined)}
+      accessibilityRole={"url" in destino ? "link" : "button"}
+      onPress={() => {
+        if ("alPulsar" in destino) destino.alPulsar();
+        else void Linking.openURL(destino.url).catch(() => undefined);
+      }}
       style={({ pressed }) => [
         estilos.boton,
         { backgroundColor: principal ? COLOR["naranja-oscuro"] : COLOR.arena },

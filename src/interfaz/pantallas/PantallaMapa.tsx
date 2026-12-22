@@ -2,6 +2,7 @@ import { Camera, Images, Map, UserLocation, type CameraRef } from "@maplibre/map
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BackHandler, StyleSheet, View } from "react-native";
 import type { Elemento } from "../../dominio/capa";
+import type { Encuadre } from "../../dominio/infografia";
 import { CENTRO, ZONA, type Coordenada } from "../../dominio/geografia";
 import { COLOR } from "../../marca/tema";
 import { AvisosMapa, type AvisoMapa } from "../componentes/AvisosMapa";
@@ -39,10 +40,12 @@ export interface Seleccion {
 interface Props {
   visible: boolean;
   seleccion: Seleccion | null;
+  /** Parte del mapa que pide otra pantalla. Cada objeto nuevo lo vuelve a llevar allí. */
+  encuadre?: Encuadre;
   alSeleccionar: (seleccion: Seleccion | null) => void;
 }
 
-export function PantallaMapa({ visible, seleccion, alSeleccionar }: Props) {
+export function PantallaMapa({ visible, seleccion, encuadre, alSeleccionar }: Props) {
   const { catalogo, gestor, ubicacion } = useServicios();
   const { activas, capas } = useEstadoCapas();
   const camara = useRef<CameraRef>(null);
@@ -62,11 +65,16 @@ export function PantallaMapa({ visible, seleccion, alSeleccionar }: Props) {
   }, []);
 
   /** Abre la ficha de un sitio y lo deja a la vista por encima de ella. */
-  const mostrar = (clave: string, elemento: Elemento, zoom = vista.zoom) => {
-    const { y } = enPantalla(elemento, vista);
+  const mostrar = (
+    clave: string,
+    elemento: Elemento,
+    zoom = vista.zoom,
+    lugar: Coordenada = elemento,
+  ) => {
+    const { y } = enPantalla(lugar, vista);
     const tapado = y > vista.alto * (1 - PARTE_FICHA);
     if (zoom !== vista.zoom || tapado)
-      irA(centroConHueco(elemento, zoom, (vista.alto * PARTE_FICHA) / 2), zoom);
+      irA(centroConHueco(lugar, zoom, (vista.alto * PARTE_FICHA) / 2), zoom);
     enfocado.current = elemento.id;
     alSeleccionar({ clave, elemento });
   };
@@ -83,6 +91,10 @@ export function PantallaMapa({ visible, seleccion, alSeleccionar }: Props) {
     // Solo al cambiar la selección: mover el mapa después no debe devolverlo a ella
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seleccion, irA]);
+
+  useEffect(() => {
+    if (encuadre) irA(encuadre.centro, encuadre.zoom);
+  }, [encuadre, irA]);
 
   useEffect(() => {
     if (!visible || !seleccion) return;
@@ -164,7 +176,7 @@ export function PantallaMapa({ visible, seleccion, alSeleccionar }: Props) {
             capa={capa}
             elementos={capas[capa.clave]?.elementos ?? SIN_ELEMENTOS}
             destacado={capas[capa.clave]?.destacado?.id}
-            alElegir={(e) => mostrar(capa.clave, e)}
+            alElegir={(e, lugar) => mostrar(capa.clave, e, undefined, lugar)}
             alAcercar={irA}
           />
         ))}

@@ -1,3 +1,4 @@
+import type { Geometry } from "geojson";
 import type { NombreIcono } from "../marca/glifos";
 import type { Coordenada } from "./geografia";
 
@@ -35,6 +36,18 @@ export type Bloque =
   | { tipo: "imagen"; url: string; descripcion: string }
   | { tipo: "texto"; texto: string };
 
+export type ColorHex = `#${string}`;
+
+/** Dibujo de un elemento que no usa marcador: una zona, una línea o un punto de color. */
+export interface Forma {
+  geometria: Geometry;
+  color: ColorHex;
+  borde: ColorHex;
+  opacidad: number;
+  grosor: number;
+  radio: number;
+}
+
 export interface Elemento extends Coordenada {
   id: string;
   /** Marcador de la marca, `<icono>-<color>`. */
@@ -53,6 +66,8 @@ export interface Elemento extends Coordenada {
   enlaces?: Enlace[];
   /** Tramos de calle afectados, como listas de [lng, lat]. */
   tramos?: { color: "naranja-oscuro" | "naranja" | "amarillo"; lineas: [number, number][][] };
+  /** Con forma, el marcador solo se ve en la ficha. */
+  forma?: Forma;
 }
 
 export interface Opcion {
@@ -68,7 +83,7 @@ export interface Destacado {
 }
 
 export interface EntradaLeyenda {
-  color: "cielo" | "amarillo" | "naranja" | "naranja-oscuro";
+  color: "cielo" | "amarillo" | "naranja" | "naranja-oscuro" | ColorHex;
   texto: string;
 }
 
@@ -82,7 +97,7 @@ export interface ResultadoCapa {
   incompleto?: boolean;
 }
 
-export type Categoria = "Tráfico y aparcamiento" | "Transporte" | "Servicios";
+export type Categoria = "Tráfico y aparcamiento" | "Transporte" | "Servicios" | "Explorar Zaragoza";
 
 /**
  * Contrato de una capa del mapa. Para añadir una capa basta con cumplirlo en un archivo de
@@ -94,6 +109,9 @@ export interface Capa {
   nombre: string;
   icono: NombreIcono;
   categoria: Categoria;
+  /** Apartado dentro de su categoría. */
+  grupo?: string;
+  descripcion?: string;
   fuente: string;
   /** Junta los marcadores próximos y enseña cuántos son o, con `sumar`, el total de sus cantidades. */
   agrupar?: true | { sumar: string };

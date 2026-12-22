@@ -2,7 +2,8 @@
 import { CatalogoCapas } from "./aplicacion/catalogoCapas";
 import { GestorCapas } from "./aplicacion/gestorCapas";
 import { GestorNotificaciones } from "./aplicacion/gestorNotificaciones";
-import type { RepositorioContenido, ServicioUbicacion } from "./aplicacion/puertos";
+import { Publicaciones } from "./aplicacion/publicaciones";
+import type { ServicioUbicacion } from "./aplicacion/puertos";
 import { AlmacenDispositivo } from "./datos/almacenDispositivo";
 import { capaBizi } from "./datos/capas/bizi";
 import { capaCamaras } from "./datos/capas/camaras";
@@ -30,7 +31,7 @@ export interface Servicios {
   catalogo: CatalogoCapas;
   gestor: GestorCapas;
   ubicacion: ServicioUbicacion;
-  contenido: RepositorioContenido;
+  publicaciones: Publicaciones;
   notificaciones: GestorNotificaciones;
 }
 
@@ -61,7 +62,7 @@ export function crearServicios(): Servicios {
     catalogo,
     gestor: new GestorCapas(catalogo, almacen, CAPAS_INICIALES),
     ubicacion: new UbicacionDispositivo(),
-    contenido: new ContenidoWeb(http, web),
+    publicaciones: new Publicaciones(new ContenidoWeb(http, web), catalogo),
     notificaciones: new GestorNotificaciones(TEMAS, new NotificacionesFirebase(), almacen),
   };
 }
