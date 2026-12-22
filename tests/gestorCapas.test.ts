@@ -13,7 +13,7 @@ test("el catálogo no admite dos capas con la misma clave", () => {
   expect(() => new CatalogoCapas([capaFalsa("a"), capaFalsa("a")])).toThrow("repetida");
 });
 
-test("la primera vez enciende y carga las capas iniciales", async () => {
+test("al abrir enciende y carga solo las capas iniciales", async () => {
   const { gestor } = preparar([capaFalsa("a"), capaFalsa("b")], ["a"]);
   await gestor.iniciar();
   expect(gestor.leer().activas).toEqual(["a"]);
@@ -21,14 +21,18 @@ test("la primera vez enciende y carga las capas iniciales", async () => {
   expect(gestor.leer().capas.b).toBeUndefined();
 });
 
-test("recuerda la selección y descarta capas que ya no existen", async () => {
+test("al volver a abrir salen las iniciales, no las de la última vez", async () => {
   const almacen = new AlmacenMemoria();
-  almacen.datos.set("capas", { activas: ["b", "retirada"], opciones: {} });
-  const { gestor } = preparar([capaFalsa("a"), capaFalsa("b")], ["a"], almacen);
+  // Así lo guardaban las versiones anteriores
+  almacen.datos.set("capas", { activas: ["b"], opciones: {} });
+  const capas = [capaFalsa("a"), capaFalsa("b")];
+  const { gestor } = preparar(capas, ["a"], almacen);
   await gestor.iniciar();
-  expect(gestor.leer().activas).toEqual(["b"]);
+  expect(gestor.leer().activas).toEqual(["a"]);
   await gestor.alternar("b");
-  expect(almacen.datos.get("capas")).toEqual({ activas: [], opciones: {} });
+  const otraVez = preparar(capas, ["a"], almacen).gestor;
+  await otraVez.iniciar();
+  expect(otraVez.leer().activas).toEqual(["a"]);
 });
 
 test("solo vuelve a pedir los datos caducados", async () => {
@@ -91,13 +95,10 @@ test("lo incompleto se vuelve a pedir pronto, sin esperar al refresco normal", a
   expect(cargar).toHaveBeenCalledTimes(2);
 });
 
-test("enseñar las capas de un post no cambia las que se recuerdan", async () => {
-  const { gestor, almacen } = preparar([capaFalsa("a"), capaFalsa("b")], ["a"]);
+test("enseñar las capas de un post deja solo las que existen", async () => {
+  const { gestor } = preparar([capaFalsa("a"), capaFalsa("b")], ["a"]);
   await gestor.iniciar();
-  await gestor.alternar("a");
-  await gestor.alternar("a");
   await gestor.mostrarSolo(["b", "desconocida"]);
   expect(gestor.leer().activas).toEqual(["b"]);
   expect(gestor.leer().capas.b?.fase).toBe("lista");
-  expect(almacen.datos.get("capas")).toMatchObject({ activas: ["a"] });
 });
