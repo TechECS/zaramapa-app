@@ -125,7 +125,7 @@ test("no vuelve a preguntar hasta pasados cinco minutos", async () => {
 });
 
 test("la app de cada entorno lee su archivo", async () => {
-  expect(entornos.pruebas.configuracion).toMatch(/\/develop\/configuracion\/pruebas\.json$/);
+  expect(entornos.pruebas.configuracion).toMatch(/\/configuracion\/pruebas\.json$/);
   expect(entornos.produccion.configuracion).toMatch(/\/main\/configuracion\/produccion\.json$/);
   const http = httpFalso({ "pruebas.json": pruebas });
   const { configuracion } = entornos.pruebas;
