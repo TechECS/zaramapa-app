@@ -7,6 +7,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { crearServicios } from "./src/composicion";
 import { BarraPestanas, type ClavePestana } from "./src/interfaz/componentes/BarraPestanas";
 import { Cabecera } from "./src/interfaz/componentes/Cabecera";
+import { PantallaAlertas } from "./src/interfaz/pantallas/PantallaAlertas";
 import { PantallaCerca } from "./src/interfaz/pantallas/PantallaCerca";
 import { PantallaInfografias } from "./src/interfaz/pantallas/PantallaInfografias";
 import { PantallaMapa, type Seleccion } from "./src/interfaz/pantallas/PantallaMapa";
@@ -84,6 +85,7 @@ export default function App() {
             {pestana === "cerca" && <PantallaCerca alElegir={abrirEnMapa} />}
             {/* Cambiar la clave la vuelve a cargar: así sale lo recién publicado aunque ya estuviera abierta */}
             {pestana === "infografias" && <PantallaInfografias key={avisosAbiertos} />}
+            {pestana === "alertas" && <PantallaAlertas />}
             {pestana === "mas" && <PantallaMas />}
           </View>
           <BarraPestanas activa={pestana} alCambiar={setPestana} />

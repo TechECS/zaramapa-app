@@ -1,3 +1,4 @@
+import type { SolicitudAlertas } from "../dominio/alertas";
 import type { Coordenada } from "../dominio/geografia";
 import type { Infografia } from "../dominio/infografia";
 import type { Tema } from "../dominio/notificacion";
@@ -5,6 +6,11 @@ import type { Tema } from "../dominio/notificacion";
 /** Lo que la aplicación necesita de fuera. Las implementaciones están en `src/datos`. */
 export interface ClienteHttp {
   json<T = unknown>(url: string): Promise<T>;
+}
+
+export interface EmisorHttp {
+  /** Falla, con el motivo, si el servidor no confirma que lo ha recibido. */
+  enviar(url: string, datos: object): Promise<void>;
 }
 
 export interface Almacen {
@@ -21,6 +27,10 @@ export interface ServicioUbicacion {
 
 export interface RepositorioContenido {
   infografias(): Promise<Infografia[]>;
+}
+
+export interface ListaEsperaAlertas {
+  apuntar(solicitud: SolicitudAlertas): Promise<void>;
 }
 
 export interface ServicioNotificaciones {

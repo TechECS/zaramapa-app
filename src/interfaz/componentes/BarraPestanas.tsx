@@ -9,6 +9,7 @@ export const PESTANAS = [
   { clave: "mapa", nombre: "Mapa", icono: "map" },
   { clave: "cerca", nombre: "Cerca", icono: "target" },
   { clave: "infografias", nombre: "Infografías", icono: "chart" },
+  { clave: "alertas", nombre: "Alertas", icono: "bell" },
   { clave: "mas", nombre: "Más", icono: "info" },
 ] as const satisfies readonly { clave: string; nombre: string; icono: NombreIcono }[];
 
@@ -40,6 +41,8 @@ export function BarraPestanas({ activa, alCambiar }: Props) {
               color={color}
               style={[estilos.texto, elegida && estilos.textoActivo]}
               maxFontSizeMultiplier={1.3}
+              numberOfLines={1}
+              adjustsFontSizeToFit
             >
               {nombre}
             </Texto>

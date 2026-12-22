@@ -21,7 +21,10 @@ La app recibe copias de los otros dos y no las edita. Cómo se actualizan: [READ
 - **Mapa:** las capas encendidas, una ficha para cada elemento y el botón «Capas».
 - **Cerca:** lo más próximo a tu posición.
 - **Infografías:** lo publicado en la web.
-- **Más:** enlaces, privacidad y fuentes de los datos.
+- **Alertas:** el servicio para periodistas, aún en lista de espera.
+- **Más:** notificaciones, enlaces, privacidad y fuentes de los datos.
+
+«Alertas» explica el servicio y apunta a la misma lista de espera que la web de cada entorno. Es lo único de la app que recoge datos personales, y solo al enviar el formulario. Sus textos y precios (`src/dominio/alertas.ts` y `PantallaAlertas.tsx`) se cambian a la vez que los de la web.
 
 ## De dónde salen los datos
 
