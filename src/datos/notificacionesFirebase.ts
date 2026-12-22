@@ -9,11 +9,6 @@ const { entorno, notificaciones } = Constants.expoConfig?.extra ?? {};
 /** Cada app tiene sus temas: un aviso de pruebas no llega a la definitiva. */
 const temaFirebase = ({ clave }: Tema) => `${entorno}-${clave}`;
 
-function enlaceDe(respuesta: Notifications.NotificationResponse, web: string): string | null {
-  const enlace = respuesta.notification.request.content.data?.enlace;
-  return typeof enlace === "string" && enlace.startsWith(`${web}/`) ? enlace : null;
-}
-
 /**
  * Avisos por temas con Firebase Cloud Messaging. El teléfono se apunta a un tema y no se guarda ninguna
  * lista de usuarios. Los temas solo existen en Android: en iOS haría falta otra implementación.
@@ -21,7 +16,7 @@ function enlaceDe(respuesta: Notifications.NotificationResponse, web: string): s
 export class NotificacionesFirebase implements ServicioNotificaciones {
   readonly disponible = Platform.OS === "android" && notificaciones === true;
 
-  constructor(private readonly web: string) {
+  constructor() {
     if (!this.disponible) return;
     // Sin esto, un aviso que llega con la app abierta no se vería
     Notifications.setNotificationHandler({
@@ -52,7 +47,7 @@ export class NotificacionesFirebase implements ServicioNotificaciones {
     await Notifications.unsubscribeFromTopicAsync(temaFirebase(tema));
   }
 
-  alTocar(oyente: (enlace: string) => void): () => void {
+  alTocar(oyente: (tema: string) => void): () => void {
     let atendida: string | null = null;
     const atender = (respuesta: Notifications.NotificationResponse | null) => {
       const id = respuesta?.notification.request.identifier;
@@ -60,8 +55,8 @@ export class NotificacionesFirebase implements ServicioNotificaciones {
       if (!respuesta || !id || id === atendida) return;
       atendida = id;
       Notifications.clearLastNotificationResponse();
-      const enlace = enlaceDe(respuesta, this.web);
-      if (enlace) oyente(enlace);
+      const tema = respuesta.notification.request.content.data?.tema;
+      if (typeof tema === "string") oyente(tema);
     };
     const escucha = Notifications.addNotificationResponseReceivedListener(atender);
     atender(Notifications.getLastNotificationResponse());

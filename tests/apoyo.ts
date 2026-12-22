@@ -56,7 +56,13 @@ export const punto = (properties: object, coordinates = [-0.88, 41.65]) => ({
 });
 export const coleccion = (...features: object[]) => ({ type: "FeatureCollection", features });
 
-export const TEMA: Tema = { clave: "a", nombre: "Tema A", descripcion: "Prueba", icono: "chart" };
+export const TEMA: Tema = {
+  clave: "a",
+  nombre: "Tema A",
+  descripcion: "Prueba",
+  icono: "chart",
+  seccion: "infografias",
+};
 
 export class NotificacionesFalsas implements ServicioNotificaciones {
   permiso = true;
@@ -66,5 +72,9 @@ export class NotificacionesFalsas implements ServicioNotificaciones {
   pedirPermiso = async () => this.permiso;
   apuntar = async ({ clave }: Tema) => void this.ordenes.push(`+${clave}`);
   borrar = async ({ clave }: Tema) => void this.ordenes.push(`-${clave}`);
-  alTocar = () => () => undefined;
+  tocar: (tema: string) => void = () => undefined;
+  alTocar = (oyente: (tema: string) => void) => {
+    this.tocar = oyente;
+    return () => undefined;
+  };
 }

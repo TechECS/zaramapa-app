@@ -57,3 +57,13 @@ test("un fallo al comunicar no cambia lo elegido", async () => {
   await gestor.alternar("a");
   expect(gestor.leer().activos).toEqual(["a"]);
 });
+
+test("al tocar una notificación se sabe qué sección abrir; un tema desconocido se ignora", () => {
+  const { gestor, servicio } = preparar();
+  const alTocar = jest.fn();
+  gestor.alTocar(alTocar);
+  servicio.tocar("a");
+  servicio.tocar("de una versión posterior");
+  expect(alTocar).toHaveBeenCalledTimes(1);
+  expect(alTocar).toHaveBeenCalledWith(expect.objectContaining({ seccion: "infografias" }));
+});
