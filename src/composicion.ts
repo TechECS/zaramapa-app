@@ -54,7 +54,8 @@ const CAPAS = [
   capaTaxis,
   capaFarmacias,
 ];
-const CAPAS_INICIALES = ["gasolineras"];
+/** Las que salen encendidas cada vez que se abre la app. */
+const CAPAS_INICIALES = ["gasolineras", "camaras"];
 
 export function crearServicios(): Servicios {
   const http = new ClienteFetch();

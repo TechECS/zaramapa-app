@@ -16,7 +16,6 @@ export interface EstadoCapas {
 }
 
 interface Preferencias {
-  activas: string[];
   opciones: Record<string, string>;
 }
 
@@ -50,11 +49,11 @@ export class GestorCapas {
     return () => this.oyentes.delete(oyente);
   };
 
-  /** Recupera las capas y opciones de la última vez y carga las encendidas. */
+  /** Enciende siempre las capas iniciales, con las opciones elegidas la última vez (el combustible). */
   async iniciar(): Promise<void> {
     const guardadas = await this.almacen.leer<Preferencias>(CLAVE_PREFERENCIAS).catch(() => null);
     this.opciones = guardadas?.opciones ?? {};
-    const activas = (guardadas?.activas ?? this.iniciales).filter((c) => this.catalogo.obtener(c));
+    const activas = this.iniciales.filter((c) => this.catalogo.obtener(c));
     this.publicar({ activas });
     await Promise.all(activas.map((clave) => this.asegurar(clave)));
   }
@@ -67,11 +66,10 @@ export class GestorCapas {
         ? this.estado.activas.filter((c) => c !== clave)
         : [...this.estado.activas, clave],
     });
-    this.recordar();
     if (!encendida) await this.asegurar(clave);
   }
 
-  /** Deja solo estas capas, sin cambiar las que se recuerdan para la próxima vez. */
+  /** Deja solo estas capas. */
   async mostrarSolo(claves: readonly string[]): Promise<void> {
     const activas = claves.filter((c) => this.catalogo.obtener(c));
     this.publicar({ activas });
@@ -80,7 +78,6 @@ export class GestorCapas {
 
   quitarTodas(): void {
     this.publicar({ activas: [] });
-    this.recordar();
   }
 
   async elegirOpcion(clave: string, opcion: string): Promise<void> {
@@ -140,9 +137,8 @@ export class GestorCapas {
   }
 
   private recordar() {
-    const { activas } = this.estado;
-    const preferencias: Preferencias = { activas: [...activas], opciones: this.opciones };
-    // Si no se puede guardar, la app funciona igual: solo no recordará la selección
+    const preferencias: Preferencias = { opciones: this.opciones };
+    // Si no se puede guardar, la app funciona igual: solo no recordará la opción
     this.almacen.guardar(CLAVE_PREFERENCIAS, preferencias).catch(() => undefined);
   }
 
