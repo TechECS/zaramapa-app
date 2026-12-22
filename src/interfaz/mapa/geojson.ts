@@ -1,7 +1,7 @@
 import type { FeatureCollection, Geometry, MultiLineString, Point } from "geojson";
 import type { Elemento } from "../../dominio/capa";
 import { COLOR } from "../../marca/tema";
-import { estiloEtiqueta, partesMarcador } from "./marcadores";
+import { estiloEtiqueta, nombreGlifo, partesMarcador } from "./marcadores";
 
 /**
  * Puesto de cada etiqueta, de la que queda debajo a la que queda encima. No se repite aunque la prioridad sea la misma:
@@ -67,13 +67,19 @@ export const formas = (elementos: readonly Elemento[]): FeatureCollection<Geomet
   type: "FeatureCollection",
   features: elementos.flatMap(({ id, forma }) => {
     if (!forma) return [];
-    const { geometria, ...aspecto } = forma;
+    const { geometria, icono, discontinua, ...aspecto } = forma;
     const clase = geometria.type.replace("Multi", "");
     return [
       {
         type: "Feature" as const,
         geometry: geometria,
-        properties: { elemento: id, clase, ...aspecto },
+        properties: {
+          elemento: id,
+          clase,
+          ...aspecto,
+          discontinua: discontinua?.join() ?? "",
+          ...(icono && { glifo: nombreGlifo(icono, forma.color) }),
+        },
       },
     ];
   }),

@@ -19,6 +19,10 @@ export function partesMarcador(marcador: string) {
   return { icono, tono, fondo, trazo: trazoSobre(fondo) };
 }
 
+/** Glifo que se lee bien sobre ese fondo, de los de `GLIFOS`. */
+export const nombreGlifo = (icono: NombreIcono, fondo: string) =>
+  `glifo-${icono}-${trazoSobre(fondo) === COLOR.marino ? "marino" : "blanco"}`;
+
 export interface EstiloEtiqueta {
   ancla: "bottom" | "center";
   letra: string;

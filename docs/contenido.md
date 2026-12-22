@@ -63,5 +63,8 @@ Un GeoJSON (WGS84) en el que cada elemento ya lleva su aspecto y su ficha. La ap
 | `opacidad`  | Del relleno, de 0 a 1                                                        |
 | `grosor`    | Del borde o de la línea, en px                                               |
 | `radio`     | De un punto, en px                                                           |
+| `icono`     | Glifo de la marca que se dibuja dentro de un punto y en su ficha             |
+| `trazo`     | Línea discontinua: `[raya, hueco]`, en px                                    |
+| `enlace`    | Botón de la ficha: `{ "texto": "…", "url": "https://…" }`                    |
 
 Los elementos se dibujan en el orden del archivo. Los colores son los de la guía de marca.
