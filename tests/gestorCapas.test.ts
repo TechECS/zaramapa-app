@@ -90,3 +90,14 @@ test("lo incompleto se vuelve a pedir pronto, sin esperar al refresco normal", a
   await gestor.refrescarCaducadas();
   expect(cargar).toHaveBeenCalledTimes(2);
 });
+
+test("enseñar las capas de un post no cambia las que se recuerdan", async () => {
+  const { gestor, almacen } = preparar([capaFalsa("a"), capaFalsa("b")], ["a"]);
+  await gestor.iniciar();
+  await gestor.alternar("a");
+  await gestor.alternar("a");
+  await gestor.mostrarSolo(["b", "desconocida"]);
+  expect(gestor.leer().activas).toEqual(["b"]);
+  expect(gestor.leer().capas.b?.fase).toBe("lista");
+  expect(almacen.datos.get("capas")).toMatchObject({ activas: ["a"] });
+});
