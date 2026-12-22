@@ -87,7 +87,8 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_6
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          # Con swiftshader_indirect no se dibujan los textos del mapa, aunque en un teléfono sí salgan
+          emulator-options: -no-window -gpu angle_indirect -noaudio -no-boot-anim
           script: bash scripts/ci/recorrer-app.sh zaramapa-pruebas.apk
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()

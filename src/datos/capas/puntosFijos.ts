@@ -69,7 +69,7 @@ interface Conector {
 
 export const capaRecarga = crear({
   clave: "recarga",
-  nombre: "Recarga eléctrica",
+  nombre: "Recarga",
   icono: "plug",
   categoria: "Tráfico y aparcamiento",
   fuente: "DGT y Ayuntamiento de Zaragoza (CC BY)",
@@ -143,7 +143,7 @@ export const capaAparcabicis = crear({
   clave: "aparcabicis",
   nombre: "Aparcabicis",
   icono: "bikepark",
-  categoria: "Tráfico y aparcamiento",
+  categoria: "Transporte",
   fuente: "Ayuntamiento de Zaragoza",
   agrupar: true,
   marcador: "bikepark-marino",
@@ -162,7 +162,7 @@ export const capaMotos = crear({
   clave: "motos",
   nombre: "Motos",
   icono: "moto",
-  categoria: "Tráfico y aparcamiento",
+  categoria: "Transporte",
   fuente: "Ayuntamiento de Zaragoza",
   agrupar: true,
   marcador: "moto-marino",

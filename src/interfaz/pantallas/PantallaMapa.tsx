@@ -1,20 +1,28 @@
 import { Camera, Images, Map, UserLocation, type CameraRef } from "@maplibre/maplibre-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Alert, BackHandler, ScrollView, StyleSheet, View } from "react-native";
-import type { Capa, Elemento } from "../../dominio/capa";
+import { Alert, BackHandler, StyleSheet, View } from "react-native";
+import type { Elemento } from "../../dominio/capa";
 import { CENTRO, ZONA, type Coordenada } from "../../dominio/geografia";
 import { COLOR } from "../../marca/tema";
-import { BotonRedondo } from "../componentes/BotonRedondo";
+import { AvisosMapa, type AvisoMapa } from "../componentes/AvisosMapa";
+import { ControlesMapa } from "../componentes/ControlesMapa";
 import { Ficha } from "../componentes/Ficha";
+import { FlechaDestacado } from "../componentes/FlechaDestacado";
 import { PanelCapas } from "../componentes/PanelCapas";
-import { Pastilla } from "../componentes/Pastilla";
+import { PanelInfo } from "../componentes/PanelInfo";
+import { SelectorOpcion } from "../componentes/SelectorOpcion";
 import { Texto } from "../componentes/Texto";
 import { CapaEnMapa } from "../mapa/CapaEnMapa";
-import { ATRIBUCION, ESTILO_BASE } from "../mapa/estilo";
+import { BASES, type ClaveBase } from "../mapa/estilo";
 import { MARCADORES } from "../mapa/marcadores.generado";
+import { centroConHueco, enPantalla, type Vista } from "../mapa/vista";
 import { useEstadoCapas, useServicios } from "../servicios";
 
-const ZOOM_CERCA = 16;
+const ZOOM_INICIAL = 12;
+const ZOOM_CERCA = 15;
+/** Parte de abajo del mapa que tapa la ficha de un sitio. */
+const PARTE_FICHA = 0.45;
+const SIN_ELEMENTOS: readonly Elemento[] = [];
 const MARGEN = 0.15;
 const LIMITES: [number, number, number, number] = [
   ZONA.oeste - MARGEN,
@@ -38,19 +46,41 @@ export function PantallaMapa({ visible, seleccion, alSeleccionar }: Props) {
   const { catalogo, gestor, ubicacion } = useServicios();
   const { activas, capas } = useEstadoCapas();
   const camara = useRef<CameraRef>(null);
-  const [panelAbierto, setPanelAbierto] = useState(false);
+  const [panel, setPanel] = useState<"capas" | "info" | null>(null);
+  const [base, setBase] = useState<ClaveBase>("mapa");
   const [conPosicion, setConPosicion] = useState(false);
+  const [vista, setVista] = useState<Vista>({
+    centro: CENTRO,
+    zoom: ZOOM_INICIAL,
+    ancho: 0,
+    alto: 0,
+  });
 
   const irA = useCallback(({ lat, lng }: Coordenada, zoom: number) => {
     camara.current?.easeTo({ center: [lng, lat], zoom, duration: 500 });
   }, []);
 
-  // Lo elegido en «Cerca» se centra en el mapa; lo tocado en el propio mapa ya está a la vista
-  const tocadoEnMapa = useRef<string | null>(null);
+  /** Abre la ficha de un sitio y lo deja a la vista por encima de ella. */
+  const mostrar = (clave: string, elemento: Elemento, zoom = vista.zoom) => {
+    const { y } = enPantalla(elemento, vista);
+    const tapado = y > vista.alto * (1 - PARTE_FICHA);
+    if (zoom !== vista.zoom || tapado)
+      irA(centroConHueco(elemento, zoom, (vista.alto * PARTE_FICHA) / 2), zoom);
+    enfocado.current = elemento.id;
+    alSeleccionar({ clave, elemento });
+  };
+
+  // Lo elegido en «Cerca» llega desde otra pantalla: hay que llevar el mapa hasta allí
+  const enfocado = useRef<string | null>(null);
   useEffect(() => {
-    if (seleccion && seleccion.elemento.id !== tocadoEnMapa.current)
-      irA(seleccion.elemento, ZOOM_CERCA);
-    tocadoEnMapa.current = null;
+    if (seleccion && seleccion.elemento.id !== enfocado.current)
+      irA(
+        centroConHueco(seleccion.elemento, ZOOM_CERCA, (vista.alto * PARTE_FICHA) / 2),
+        ZOOM_CERCA,
+      );
+    enfocado.current = seleccion?.elemento.id ?? null;
+    // Solo al cambiar la selección: mover el mapa después no debe devolverlo a ella
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seleccion, irA]);
 
   useEffect(() => {
@@ -61,11 +91,6 @@ export function PantallaMapa({ visible, seleccion, alSeleccionar }: Props) {
     });
     return () => oyente.remove();
   }, [visible, seleccion, alSeleccionar]);
-
-  const elegir = (capa: Capa, elemento: Elemento) => {
-    tocadoEnMapa.current = elemento.id;
-    alSeleccionar({ clave: capa.clave, elemento });
-  };
 
   const situarme = async () => {
     const resultado = await ubicacion.actual();
@@ -83,10 +108,16 @@ export function PantallaMapa({ visible, seleccion, alSeleccionar }: Props) {
   };
 
   const encendidas = catalogo.todas().filter((c) => activas.includes(c.clave));
-  const avisos = encendidas.flatMap((c) => {
+  const cargando = encendidas.some((c) => capas[c.clave]?.fase === "cargando");
+  const avisos = encendidas.flatMap((c): AvisoMapa[] => {
     const estado = capas[c.clave];
-    if (estado?.fase === "error") return [`${c.nombre}: ${estado.error}.`];
-    return estado?.aviso ? [estado.aviso] : [];
+    if (estado?.fase === "error") return [{ texto: `${c.nombre}: ${estado.error}`, fallo: true }];
+    return estado?.aviso ? [{ texto: estado.aviso }] : [];
+  });
+  const destacados = encendidas.flatMap((capa) => {
+    const { destacado, elementos } = capas[capa.clave] ?? {};
+    const sitio = destacado && elementos?.find((e) => e.id === destacado.id);
+    return sitio ? [{ capa, destacado, sitio }] : [];
   });
   const capaElegida = seleccion && catalogo.obtener(seleccion.clave);
   // Si la capa se ha refrescado, la ficha enseña los datos nuevos del mismo elemento
@@ -99,7 +130,7 @@ export function PantallaMapa({ visible, seleccion, alSeleccionar }: Props) {
     <View style={[estilos.pantalla, !visible && estilos.oculta]}>
       <Map
         style={estilos.mapa}
-        mapStyle={ESTILO_BASE}
+        mapStyle={BASES[base].estilo}
         androidView="texture"
         attribution={false}
         logo={false}
@@ -107,70 +138,74 @@ export function PantallaMapa({ visible, seleccion, alSeleccionar }: Props) {
         touchPitch={false}
         touchRotate={false}
         onPress={() => alSeleccionar(null)}
+        onLayout={({ nativeEvent: { layout } }) =>
+          setVista((v) => ({ ...v, ancho: layout.width, alto: layout.height }))
+        }
+        onRegionDidChange={({ nativeEvent: { center, zoom } }) =>
+          setVista((v) => ({ ...v, centro: { lng: center[0], lat: center[1] }, zoom }))
+        }
       >
         <Camera
           ref={camara}
-          initialViewState={{ center: [CENTRO.lng, CENTRO.lat], zoom: 13 }}
+          initialViewState={{ center: [CENTRO.lng, CENTRO.lat], zoom: ZOOM_INICIAL }}
           minZoom={9}
           maxZoom={19}
           maxBounds={LIMITES}
         />
         <Images images={MARCADORES} />
-        {encendidas.map((capa) => (
+        {/* La última que se dibuja queda encima: la primera del catálogo */}
+        {encendidas.toReversed().map((capa) => (
           <CapaEnMapa
             key={capa.clave}
             capa={capa}
-            elementos={capas[capa.clave]?.elementos ?? []}
-            alElegir={(e) => elegir(capa, e)}
+            elementos={capas[capa.clave]?.elementos ?? SIN_ELEMENTOS}
+            destacado={capas[capa.clave]?.destacado?.id}
+            alElegir={(e) => mostrar(capa.clave, e)}
             alAcercar={irA}
           />
         ))}
         {conPosicion && <UserLocation />}
       </Map>
 
-      <View style={estilos.superior} pointerEvents="box-none">
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={estilos.pastillas}
-        >
-          {encendidas.map(({ clave, nombre, icono }) => (
-            <Pastilla
-              key={clave}
-              flotante
-              activa
-              texto={nombre}
-              icono={icono}
-              cargando={capas[clave]?.fase === "cargando"}
-              alPulsar={() => void gestor.alternar(clave)}
-            />
-          ))}
-        </ScrollView>
-        {avisos.map((aviso) => (
-          <View key={aviso} style={estilos.aviso} accessibilityLiveRegion="polite">
-            <Texto variante="nota" color={COLOR.marino}>
-              {aviso}
-            </Texto>
-          </View>
+      {!elemento &&
+        vista.alto > 0 &&
+        destacados.map(({ capa, destacado, sitio }) => (
+          <FlechaDestacado
+            key={capa.clave}
+            destacado={destacado}
+            elemento={sitio}
+            vista={vista}
+            alPulsar={() => mostrar(capa.clave, sitio, Math.max(vista.zoom, ZOOM_CERCA))}
+          />
         ))}
+
+      <View style={estilos.superior} pointerEvents="box-none">
+        <View style={estilos.selectores} pointerEvents="box-none">
+          {encendidas
+            .filter((c) => c.opciones)
+            .map((capa) => (
+              <SelectorOpcion
+                key={capa.clave}
+                capa={capa}
+                elegida={capas[capa.clave]?.opcion}
+                alElegir={(opcion) => void gestor.elegirOpcion(capa.clave, opcion)}
+              />
+            ))}
+        </View>
+        <ControlesMapa
+          activas={activas.length}
+          cargando={cargando}
+          alAbrirCapas={() => setPanel("capas")}
+          alAbrirInfo={() => setPanel("info")}
+          alSituar={() => void situarme()}
+        />
       </View>
 
-      <View style={estilos.atribucion} pointerEvents="none">
-        <Texto style={estilos.textoAtribucion}>{ATRIBUCION}</Texto>
-      </View>
-      <View style={estilos.botones}>
-        <BotonRedondo
-          estilo="flotante"
-          icono="target"
-          nombre="Ir a mi ubicación"
-          alPulsar={() => void situarme()}
-        />
-        <BotonRedondo
-          estilo="flotante"
-          icono="layers"
-          nombre="Capas"
-          alPulsar={() => setPanelAbierto(true)}
-        />
+      <View style={estilos.inferior} pointerEvents="box-none">
+        <AvisosMapa avisos={avisos} />
+        <View style={estilos.atribucion} pointerEvents="none">
+          <Texto style={estilos.textoAtribucion}>{BASES[base].atribucion}</Texto>
+        </View>
       </View>
 
       {capaElegida && elemento && (
@@ -181,7 +216,20 @@ export function PantallaMapa({ visible, seleccion, alSeleccionar }: Props) {
           alCerrar={() => alSeleccionar(null)}
         />
       )}
-      <PanelCapas visible={panelAbierto} alCerrar={() => setPanelAbierto(false)} />
+      <PanelCapas
+        visible={panel === "capas"}
+        base={base}
+        alElegirBase={setBase}
+        alCerrar={() => setPanel(null)}
+      />
+      <PanelInfo
+        visible={panel === "info"}
+        alVer={(capa, e) => {
+          setPanel(null);
+          mostrar(capa.clave, e, Math.max(vista.zoom, ZOOM_CERCA));
+        }}
+        alCerrar={() => setPanel(null)}
+      />
     </View>
   );
 }
@@ -190,20 +238,19 @@ const estilos = StyleSheet.create({
   pantalla: { flex: 1 },
   oculta: { display: "none" },
   mapa: { flex: 1 },
-  superior: { position: "absolute", left: 0, right: 0, top: 12, gap: 8 },
-  pastillas: { paddingHorizontal: 12, gap: 8, paddingBottom: 4 },
-  aviso: {
-    marginHorizontal: 12,
-    backgroundColor: COLOR["fondo-atencion"],
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  botones: { position: "absolute", right: 12, bottom: 20, gap: 12 },
-  atribucion: {
+  superior: {
     position: "absolute",
-    left: 0,
-    bottom: 0,
+    left: 10,
+    right: 10,
+    top: 10,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+  },
+  selectores: { gap: 8 },
+  inferior: { position: "absolute", left: 0, right: 0, bottom: 0, gap: 8 },
+  atribucion: {
+    alignSelf: "flex-start",
     backgroundColor: COLOR.crema,
     paddingHorizontal: 6,
     borderTopRightRadius: 6,

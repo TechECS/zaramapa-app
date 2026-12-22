@@ -46,13 +46,19 @@ adb shell pm grant "$APP" android.permission.POST_NOTIFICATIONS
 # Que un fallo de otra app del emulador no tape la pantalla. Los de esta los detecta «viva»
 adb shell settings put global hide_error_dialogs 1
 adb emu geo fix -0.8773 41.6561
+adb shell settings put global hide_error_dialogs 1 # los avisos de otras apps del emulador taparían la pantalla
 adb logcat -c
 adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 > /dev/null
 sleep 45; viva; capturar 1-mapa
+tocar "Gasolineras: Gasolina 95. Cambiar"; sleep 2; capturar 1b-combustible
+tocar Diésel; sleep 4; capturar 1c-diesel
+tocar "Leyenda e información"; sleep 3; capturar 1d-leyenda
+tocar "Ver en el mapa: más barata"; sleep 8; viva; capturar 1e-mas-barata
+tocar Cerrar; sleep 1
 
 tocar Capas; sleep 3; capturar 2-capas
-tocar "Obras e incidencias"; tocar Parkings; tocar Autobús; sleep 3
-tocar Cerrar; sleep 20; viva; capturar 3-mapa-con-capas
+tocar Incidencias; tocar Parkings; tocar Bizi; sleep 3
+tocar Cerrar; sleep 1; tocar "Ir a mi ubicación"; sleep 20; viva; capturar 3-mapa-con-capas
 
 tocar Cerca; sleep 25; viva; capturar 4-cerca
 tocar Infografías; sleep 5; viva; capturar 5-infografias

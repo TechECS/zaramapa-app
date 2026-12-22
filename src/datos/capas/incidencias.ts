@@ -59,7 +59,7 @@ function aElemento(i: Incidencia, hoy: string): Elemento {
 export function capaIncidencias(http: ClienteHttp): Capa {
   return {
     clave: "incidencias",
-    nombre: "Obras e incidencias",
+    nombre: "Incidencias",
     icono: "barrier",
     categoria: "Tráfico y aparcamiento",
     fuente: "obraseincidenciaszaragoza.es (Ayuntamiento y DGT)",

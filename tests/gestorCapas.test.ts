@@ -81,3 +81,12 @@ test("si se cambia de opción antes de terminar, gana la última elegida", async
   await Promise.all([primera, segunda]);
   expect(gestor.leer().capas.a).toMatchObject({ opcion: "2", elementos: [{ id: "dos" }] });
 });
+
+test("lo incompleto se vuelve a pedir pronto, sin esperar al refresco normal", async () => {
+  const cargar = jest.fn(async () => ({ elementos: [], incompleto: true }));
+  const { gestor, reloj } = preparar([capaFalsa("a", { cargar, refresco: 1_000_000 })], ["a"]);
+  await gestor.iniciar();
+  reloj.ahora += 90_001;
+  await gestor.refrescarCaducadas();
+  expect(cargar).toHaveBeenCalledTimes(2);
+});

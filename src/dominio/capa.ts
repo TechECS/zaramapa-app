@@ -7,6 +7,8 @@ export type Tono = "bien" | "atencion" | "mal" | "neutro";
 export interface Fila {
   etiqueta: string;
   valor: string;
+  /** Resalta la fila con el color de ese estado. */
+  resalte?: Tono;
 }
 
 export interface Distintivo {
@@ -39,8 +41,13 @@ export interface Elemento extends Coordenada {
   marcador: string;
   titulo: string;
   subtitulo: string;
-  /** Dato corto que acompaña al marcador en el mapa (un precio, las bicis libres). */
-  etiqueta?: string;
+  /**
+   * Dato corto que se lee en el mapa sin abrir la ficha (un precio, las bicis libres). Donde se solapan, queda encima
+   * el de mayor `prioridad`.
+   */
+  etiqueta?: { texto: string; prioridad: number };
+  /** Cantidad que aporta a su grupo cuando la capa agrupa sumando. */
+  cantidad?: number;
   distintivos?: Distintivo[];
   bloques?: Bloque[];
   enlaces?: Enlace[];
@@ -53,10 +60,26 @@ export interface Opcion {
   nombre: string;
 }
 
+/** El elemento que más interesa de una capa, como la gasolinera más barata. Siempre se ve en el mapa. */
+export interface Destacado {
+  id: string;
+  titulo: string;
+  dato: string;
+}
+
+export interface EntradaLeyenda {
+  color: "cielo" | "amarillo" | "naranja" | "naranja-oscuro";
+  texto: string;
+}
+
 export interface ResultadoCapa {
   elementos: Elemento[];
+  destacado?: Destacado;
+  leyenda?: EntradaLeyenda[];
   /** Algo que la persona debe saber de estos datos («sin precios ahora»). */
   aviso?: string;
+  /** Faltan datos por un fallo pasajero: se vuelven a pedir enseguida, sin esperar al refresco normal. */
+  incompleto?: boolean;
 }
 
 export type Categoria = "Tráfico y aparcamiento" | "Transporte" | "Servicios";
@@ -72,8 +95,8 @@ export interface Capa {
   icono: NombreIcono;
   categoria: Categoria;
   fuente: string;
-  /** Junta los marcadores próximos cuando hay muchos. */
-  agrupar?: boolean;
+  /** Junta los marcadores próximos y enseña cuántos son o, con `sumar`, el total de sus cantidades. */
+  agrupar?: true | { sumar: string };
   /** Sale en «Cerca de ti». */
   enCerca?: boolean;
   /** Cada cuántos milisegundos caducan los datos. Sin valor, no se vuelven a pedir. */

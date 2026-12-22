@@ -12,8 +12,12 @@ const fecha = [hoy.getDate(), hoy.getMonth() + 1, hoy.getFullYear()]
 const TESELA_DEL_CENTRO =
   "https://www.ign.es/wmts/ign-base?service=WMTS&request=GetTile&version=1.0.0&Format=image/png&layer=IGNBaseTodo&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix=13&TileRow=3052&TileCol=4076";
 
+const SATELITE_DEL_CENTRO =
+  "https://www.ign.es/wmts/pnoa-ma?service=WMTS&request=GetTile&version=1.0.0&Format=image/jpeg&layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&TileMatrix=13&TileRow=3052&TileCol=4076";
+
 const COMPROBACIONES = {
   "mapa base (IGN)": TESELA_DEL_CENTRO,
+  "satélite (PNOA)": SATELITE_DEL_CENTRO,
   "contenido (pruebas)": FUENTES.contenido(ENTORNOS.pruebas.web),
   "contenido (producción)": FUENTES.contenido(ENTORNOS.produccion.web),
   gasolineras: FUENTES.gasolineras,

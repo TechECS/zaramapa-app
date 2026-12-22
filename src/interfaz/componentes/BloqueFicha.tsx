@@ -1,6 +1,6 @@
 import { Image, StyleSheet, View } from "react-native";
 import type { Bloque } from "../../dominio/capa";
-import { COLOR } from "../../marca/tema";
+import { BORDE_TONO, COLOR, FONDO_TONO } from "../../marca/tema";
 import { PanelLed } from "./PanelLed";
 import { Texto } from "./Texto";
 
@@ -22,8 +22,18 @@ export function BloqueFicha({ bloque }: { bloque: Bloque }) {
     case "filas":
       return (
         <View>
-          {bloque.filas.map(({ etiqueta, valor }) => (
-            <View key={etiqueta} style={estilos.fila} accessible>
+          {bloque.filas.map(({ etiqueta, valor, resalte }) => (
+            <View
+              key={etiqueta}
+              accessible
+              style={[
+                estilos.fila,
+                resalte && [
+                  estilos.resaltada,
+                  { backgroundColor: FONDO_TONO[resalte], borderLeftColor: BORDE_TONO[resalte] },
+                ],
+              ]}
+            >
               <Texto variante="nota" style={estilos.etiqueta}>
                 {etiqueta}
               </Texto>
@@ -47,6 +57,14 @@ const estilos = StyleSheet.create({
     paddingVertical: 9,
     borderTopWidth: 1,
     borderTopColor: COLOR.linea,
+  },
+  resaltada: {
+    borderTopColor: "transparent",
+    borderLeftWidth: 3,
+    borderRadius: 8,
+    marginHorizontal: -8,
+    paddingLeft: 5,
+    paddingRight: 8,
   },
   etiqueta: { flexShrink: 0, maxWidth: "45%" },
   valor: { flex: 1, textAlign: "right" },

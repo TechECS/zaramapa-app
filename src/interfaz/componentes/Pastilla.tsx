@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ActivityIndicator, Pressable, StyleSheet } from "react-native";
 import type { NombreIcono } from "../../marca/glifos";
 import { COLOR, LETRA, TOQUE } from "../../marca/tema";
@@ -8,13 +9,13 @@ interface Props {
   texto: string;
   activa: boolean;
   alPulsar: () => void;
-  icono?: NombreIcono;
+  /** Nombre de un icono, que toma el color del texto, o un dibujo ya hecho. */
+  icono?: NombreIcono | Exclude<ReactNode, string>;
   cargando?: boolean;
-  flotante?: boolean;
 }
 
 /** Botón que se enciende y se apaga: capas, combustibles y radios. */
-export function Pastilla({ texto, activa, alPulsar, icono, cargando, flotante }: Props) {
+export function Pastilla({ texto, activa, alPulsar, icono, cargando }: Props) {
   const color = activa ? COLOR.blanco : COLOR.marino;
   return (
     <Pressable
@@ -23,17 +24,16 @@ export function Pastilla({ texto, activa, alPulsar, icono, cargando, flotante }:
       onPress={alPulsar}
       style={({ pressed }) => [
         estilos.pastilla,
-        {
-          backgroundColor: activa ? COLOR["naranja-oscuro"] : flotante ? COLOR.crema : COLOR.arena,
-        },
-        flotante && estilos.flotante,
+        { backgroundColor: activa ? COLOR["naranja-oscuro"] : COLOR.arena },
         pressed && estilos.pulsada,
       ]}
     >
       {cargando ? (
         <ActivityIndicator size="small" color={color} />
+      ) : typeof icono === "string" ? (
+        <Icono nombre={icono as NombreIcono} color={color} tamano={18} />
       ) : (
-        icono && <Icono nombre={icono} color={color} tamano={18} />
+        icono
       )}
       <Texto style={estilos.texto} color={color}>
         {texto}
@@ -51,7 +51,6 @@ const estilos = StyleSheet.create({
     alignItems: "center",
     gap: 7,
   },
-  flotante: { elevation: 3, boxShadow: "0 1px 5px rgba(29,35,61,0.35)" },
   pulsada: { opacity: 0.8 },
   texto: { fontFamily: LETRA.media, fontSize: 14 },
 });

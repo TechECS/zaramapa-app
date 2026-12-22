@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import { BarraPestanas } from "../src/interfaz/componentes/BarraPestanas";
 import { Ficha } from "../src/interfaz/componentes/Ficha";
 import { PanelCapas } from "../src/interfaz/componentes/PanelCapas";
+import { SelectorOpcion } from "../src/interfaz/componentes/SelectorOpcion";
 import { ProveedorServicios } from "../src/interfaz/servicios";
 import { CatalogoCapas } from "../src/aplicacion/catalogoCapas";
 import { GestorCapas } from "../src/aplicacion/gestorCapas";
@@ -64,11 +65,33 @@ test("el panel enciende una capa al tocarla", async () => {
   const servicios = serviciosFalsos(new NotificacionesFalsas(), catalogo, gestor);
   await render(
     <ProveedorServicios servicios={servicios}>
-      <PanelCapas visible alCerrar={jest.fn()} />
+      <PanelCapas visible base="mapa" alElegirBase={jest.fn()} alCerrar={jest.fn()} />
     </ProveedorServicios>,
   );
   await fireEvent.press(screen.getByText("Autobús"));
   expect(gestor.leer().activas).toEqual(["bus"]);
+  await fireEvent.press(screen.getByText("Quitar todas las capas"));
+  expect(gestor.leer().activas).toEqual([]);
+});
+
+test("el selector enseña lo elegido y se pliega al cambiar", async () => {
+  const alElegir = jest.fn();
+  const opciones = [
+    { clave: "g95", nombre: "Gasolina 95" },
+    { clave: "diesel", nombre: "Diésel" },
+  ];
+  await render(
+    <SelectorOpcion
+      capa={capaFalsa("gasolineras", { opciones })}
+      elegida="g95"
+      alElegir={alElegir}
+    />,
+  );
+  expect(screen.queryByText("Diésel")).toBeNull();
+  await fireEvent.press(screen.getByText("Gasolina 95"));
+  await fireEvent.press(screen.getByText("Diésel"));
+  expect(alElegir).toHaveBeenCalledWith("diesel");
+  expect(screen.queryByText("Diésel")).toBeNull();
 });
 
 test("el aviso se activa al tocarlo y, sin permiso, se explica cómo darlo", async () => {

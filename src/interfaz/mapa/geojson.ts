@@ -1,13 +1,31 @@
 import type { FeatureCollection, MultiLineString, Point } from "geojson";
 import type { Elemento } from "../../dominio/capa";
 import { COLOR } from "../../marca/tema";
+import { estiloEtiqueta, partesMarcador } from "./marcadores";
 
-export const puntos = (elementos: readonly Elemento[]): FeatureCollection<Point> => ({
+function propiedades({ id, marcador, etiqueta, cantidad }: Elemento, destacado?: string) {
+  const base = { elemento: id, cantidad: cantidad ?? 0 };
+  if (!etiqueta) return { ...base, marcador };
+  const { icono, tono } = partesMarcador(marcador);
+  return {
+    ...base,
+    etiqueta: etiqueta.texto,
+    prioridad: etiqueta.prioridad,
+    fondo: `etiqueta-${marcador}${id === destacado ? "-destacada" : ""}`,
+    destacado: id === destacado,
+    ...estiloEtiqueta(icono)?.tonos[tono],
+  };
+}
+
+export const puntos = (
+  elementos: readonly Elemento[],
+  destacado?: string,
+): FeatureCollection<Point> => ({
   type: "FeatureCollection",
-  features: elementos.map(({ id, lat, lng, marcador, etiqueta }) => ({
+  features: elementos.map((e) => ({
     type: "Feature",
-    geometry: { type: "Point", coordinates: [lng, lat] },
-    properties: { elemento: id, marcador, etiqueta: etiqueta ?? "" },
+    geometry: { type: "Point", coordinates: [e.lng, e.lat] },
+    properties: propiedades(e, destacado),
   })),
 });
 

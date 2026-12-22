@@ -44,7 +44,7 @@ export function capaFarmacias(http: ClienteHttp): Capa {
 
   return {
     clave: "farmacias",
-    nombre: "Farmacias de guardia",
+    nombre: "Farmacias",
     icono: "pharmacy",
     categoria: "Servicios",
     fuente: "Ayuntamiento de Zaragoza y Colegio de Farmacéuticos",
