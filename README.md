@@ -1,20 +1,28 @@
-# ZaraMapa para Android y iOS
+# ZaraMapa para Android
 
 La app de [ZaraMapa](https://www.zaramapa.es): lo que pasa en Zaragoza, en el mapa. Usa los mismos datos, la misma lógica y la misma identidad visual que la web.
 
 **Estado: prototipo.** Para probarla en un Android 7 o posterior, descarga [zaramapa-pruebas.apk](https://github.com/TechECS/zaramapa-app/releases/download/pruebas/zaramapa-pruebas.apk). Se instala como «ZaraMapa Pruebas», aparte de la app definitiva.
 
+**En iPhone** no hay app por ahora: se usa la web en la pantalla de inicio.
+
+## Documentación
+
+- [Guía del proyecto](docs/guia-del-proyecto.md): qué es, de dónde salen los datos, cómo llega lo que se publica en la web y el plan.
+- [Normas de ZaraMapa en la app](docs/normas.md): git, código, marca, accesibilidad y datos.
+- [Distribución](docs/distribucion.md): Android por GitHub, Google Play más adelante e iPhone con la web.
+
 ## Qué hay y qué falta
 
-|                                                 |                                                                                                             |
-| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Mapa                                            | 14 capas de «Día a día», con ficha y datos en directo                                                       |
-| Cerca                                           | Lo más próximo a tu posición, a 300 m, 500 m o 1 km                                                         |
-| Infografías                                     | Preparada para leer lo publicado en la web; falta que la web genere `contenido.json`                        |
-| Explorar Zaragoza                               | Pendiente: hoy esas capas son código de la web y hay que pasarlas a datos                                   |
-| Zona regulada, antenas, zonas inundables y aire | Pendientes                                                                                                  |
-| iOS                                             | El código es el mismo; faltan la cuenta de Apple, la firma y copiar la letra del mapa en el proyecto de iOS |
-| Tiendas                                         | Pendiente: firma propia y fichas                                                                            |
+|                                                        |                                                                                      |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| Mapa                                                   | 14 capas de «Día a día», con ficha y datos en directo                                |
+| Cerca                                                  | Lo más próximo a tu posición, a 300 m, 500 m o 1 km                                  |
+| Infografías                                            | Preparada para leer lo publicado en la web; falta que la web genere `contenido.json` |
+| Explorar Zaragoza                                      | Pendiente: hoy esas capas son código de la web y hay que pasarlas a datos            |
+| Zona regulada, antenas, zonas inundables y tarjeta bus | Pendientes                                                                           |
+| Google Play                                            | Más adelante                                                                         |
+| App Store                                              | No previsto, pero posible: el código sirve también para iOS                          |
 
 ## Arquitectura
 
@@ -49,7 +57,7 @@ npm run recursos   # si han cambiado los iconos, el logo o la letra
 
 ## Desarrollo
 
-Necesitas Node 22 y Android Studio (o Xcode, en Mac).
+Necesitas Node 22 y Android Studio.
 
 ```bash
 npm ci
@@ -59,9 +67,7 @@ npm run comprobar    # tipos, lint, formato y tests
 
 ## Flujo de trabajo
 
-- Ramas desde `develop` con prefijo `feat/`, `fix/`, `style/`, `docs/` o `chore/`.
-- Commits en Conventional Commits y en español: `tipo(ámbito): descripción`.
-- PR contra `develop`, fusionado con squash. `main` es producción.
+Ramas desde `develop`, Conventional Commits en español y PR con squash. El detalle está en las [normas](docs/normas.md).
 
 | Cuándo              | Qué hace GitHub                                                                                                                                                   |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
