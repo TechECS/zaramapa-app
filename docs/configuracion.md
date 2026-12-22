@@ -39,7 +39,7 @@ El mapa y «Más» no se pueden apagar. El número de compilación se ve al fina
 ## Cómo lo aplica la app
 
 - **Cuándo la lee:** al abrirse, al volver a primer plano y mientras está a la vista, como mucho una vez cada 5 minutos.
-- **Cuándo se nota:** todo se aplica al recibirlo, menos `capas.alAbrir`, que espera a la próxima apertura para no mover el mapa a quien lo está usando. Al abrir se esperan hasta 2 segundos a la configuración nueva antes de encender esas capas.
+- **Cuándo se nota:** todo se aplica al recibirlo. `capas.alAbrir`, solo si desde que se abrió la app no se ha tocado ninguna capa, para no cambiarle el mapa a quien lo está usando. Al abrir se esperan hasta 2 segundos a la configuración nueva antes de encender las capas; si tarda más, se cambian al llegar.
 - **Lo que elige cada persona manda:** en cuanto enciende o apaga una capa, la app recuerda las suyas y deja de usar `capas.alAbrir`. Las que enseña una infografía no se recuerdan, y las de «Explorar Zaragoza» hay que volver a encenderlas al abrir.
 - **Si no hay conexión o el archivo tiene un error,** se usa la última configuración buena, que se guarda en el teléfono. Hasta recibir la primera, la incluida al compilar, que es el mismo archivo.
 - **Entre versiones:** lo que falta en el archivo sale de la incluida al compilar, y lo que la app no conoce se ignora. Un valor nuevo no rompe las apps antiguas, pero solo lo aplican las que ya lo llevan programado.

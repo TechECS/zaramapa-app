@@ -68,16 +68,38 @@ test("lo que se toca mientras se abre no lo pisan las capas iniciales", async ()
   expect(gestor.leer().activas).toEqual(["b"]);
 });
 
+test("una configuración que llega tarde cambia las capas solo si no se han tocado", async () => {
+  const capas = [capaFalsa("a"), capaFalsa("b")];
+  const { gestor, almacen } = preparar(capas, ["a"]);
+  await gestor.configurar({ alAbrir: ["b"], apagadas: [] });
+  expect(gestor.leer().activas).toEqual([]);
+  await gestor.iniciar();
+  await gestor.configurar({ alAbrir: ["b"], apagadas: [] });
+  expect(gestor.leer().activas).toEqual(["b"]);
+  await gestor.alternar("a");
+  await gestor.configurar({ alAbrir: ["b"], apagadas: [] });
+  expect(gestor.leer().activas).toEqual(["b", "a"]);
+
+  const otraVez = preparar(capas, ["b"], almacen).gestor;
+  await otraVez.iniciar();
+  await otraVez.configurar({ alAbrir: ["b"], apagadas: ["a"] });
+  expect(otraVez.leer().activas).toEqual(["b"]);
+  await otraVez.configurar({ alAbrir: [], apagadas: [] });
+  expect(otraVez.leer().activas).toEqual(["b", "a"]);
+});
+
 test("una capa apagada a distancia desaparece y vuelve cuando se enciende", async () => {
   const catalogo = new CatalogoCapas([capaFalsa("a"), capaFalsa("b")]);
   const gestor = new GestorCapas(catalogo, new AlmacenMemoria(), async () => ["a", "b"]);
   await gestor.iniciar();
-  gestor.apagar(["a"]);
+  await gestor.alternar("a");
+  await gestor.alternar("a");
+  await gestor.configurar({ alAbrir: [], apagadas: ["a"] });
   expect(gestor.leer().activas).toEqual(["b"]);
   expect(catalogo.todas().map((c) => c.clave)).toEqual(["b"]);
   await gestor.alternar("a");
   expect(gestor.leer().activas).toEqual(["b"]);
-  gestor.apagar([]);
+  await gestor.configurar({ alAbrir: [], apagadas: [] });
   await gestor.alternar("a");
   expect(gestor.leer().activas).toEqual(["b", "a"]);
 });

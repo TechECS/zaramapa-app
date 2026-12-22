@@ -1,5 +1,6 @@
 import type { Capa, ResultadoCapa } from "../dominio/capa";
 import type { CatalogoCapas } from "./catalogoCapas";
+import type { Configuracion } from "../dominio/configuracion";
 import type { Almacen } from "./puertos";
 
 export interface EstadoCapa extends ResultadoCapa {
@@ -34,6 +35,7 @@ export class GestorCapas {
   private elegidas?: readonly string[];
   /** Ya se ha tocado el mapa: lo que se decida al abrir llega tarde. */
   private tocado = false;
+  private abierto = false;
   private readonly oyentes = new Set<() => void>();
   private readonly turnos = new Map<string, number>();
   private readonly enCurso = new Map<string, Promise<void>>();
@@ -61,6 +63,7 @@ export class GestorCapas {
     this.opciones = { ...guardadas?.opciones, ...this.opciones };
     this.elegidas ??= guardadas?.elegidas;
     const alAbrir = this.elegidas ?? (await this.iniciales());
+    this.abierto = true;
     if (!this.tocado) await this.encender(alAbrir);
   }
 
@@ -83,10 +86,14 @@ export class GestorCapas {
     this.elegir([]);
   }
 
-  /** Retira del mapa y de las listas las capas apagadas a distancia. */
-  apagar(claves: readonly string[]): void {
-    this.catalogo.apagar(claves);
-    this.publicar({ activas: this.conocidas(this.estado.activas) });
+  /**
+   * Aplica la configuración recibida: retira las capas apagadas y, si aún no se ha tocado el mapa, pone las que tocan al
+   * abrir. Puede llegar con la app ya abierta.
+   */
+  async configurar({ alAbrir, apagadas }: Configuracion["capas"]): Promise<void> {
+    this.catalogo.apagar(apagadas);
+    if (this.abierto && !this.tocado) await this.encender(this.elegidas ?? alAbrir);
+    else this.publicar({ activas: this.conocidas(this.estado.activas) });
   }
 
   async elegirOpcion(clave: string, opcion: string): Promise<void> {

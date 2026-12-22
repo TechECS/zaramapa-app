@@ -78,8 +78,9 @@ export function crearServicios(): Servicios {
     await configuracion.iniciar();
     return configuracion.leer().capas.alAbrir;
   });
-  configuracion.suscribir(() => gestor.apagar(configuracion.leer().capas.apagadas));
-  gestor.apagar(configuracion.leer().capas.apagadas);
+  const configurarCapas = () => void gestor.configurar(configuracion.leer().capas);
+  configuracion.suscribir(configurarCapas);
+  configurarCapas();
   return {
     configuracion,
     catalogo,
