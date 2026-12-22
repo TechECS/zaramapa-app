@@ -37,7 +37,7 @@ viva() {
   fi
 }
 
-trap 'adb logcat -d > capturas/registro.txt || true' EXIT
+trap 'kill "${POSICION:-}" 2> /dev/null || true; adb logcat -d > capturas/registro.txt || true' EXIT
 
 adb install "$APK"
 adb shell pm grant "$APP" android.permission.ACCESS_FINE_LOCATION
@@ -45,8 +45,9 @@ adb shell pm grant "$APP" android.permission.ACCESS_COARSE_LOCATION
 adb shell pm grant "$APP" android.permission.POST_NOTIFICATIONS
 # Que un fallo de otra app del emulador no tape la pantalla. Los de esta los detecta «viva»
 adb shell settings put global hide_error_dialogs 1
-adb emu geo fix -0.8773 41.6561
-adb shell settings put global hide_error_dialogs 1 # los avisos de otras apps del emulador taparían la pantalla
+# El emulador no conserva la posición: se le repite durante todo el recorrido
+while sleep 3; do adb emu geo fix -0.8773 41.6561 > /dev/null 2>&1 || true; done &
+POSICION=$!
 adb logcat -c
 adb shell monkey -p "$APP" -c android.intent.category.LAUNCHER 1 > /dev/null
 sleep 45; viva; capturar 1-mapa
