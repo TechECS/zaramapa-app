@@ -2,6 +2,7 @@ import type { Capa, Categoria } from "../dominio/capa";
 
 export class CatalogoCapas {
   private readonly porClave = new Map<string, Capa>();
+  private apagadas: ReadonlySet<string> = new Set();
 
   constructor(capas: readonly Capa[]) {
     for (const capa of capas) {
@@ -16,12 +17,17 @@ export class CatalogoCapas {
       if (!this.porClave.has(capa.clave)) this.porClave.set(capa.clave, capa);
   }
 
+  /** Estas capas dejan de existir para el resto de la app hasta que salgan de la lista. */
+  apagar(claves: readonly string[]): void {
+    this.apagadas = new Set(claves);
+  }
+
   todas(): Capa[] {
-    return [...this.porClave.values()];
+    return [...this.porClave.values()].filter(({ clave }) => !this.apagadas.has(clave));
   }
 
   obtener(clave: string): Capa | undefined {
-    return this.porClave.get(clave);
+    return this.apagadas.has(clave) ? undefined : this.porClave.get(clave);
   }
 
   porCategoria(): { categoria: Categoria; capas: Capa[] }[] {

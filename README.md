@@ -11,6 +11,7 @@ La app de [ZaraMapa](https://www.zaramapa.es): lo que pasa en Zaragoza, en el ma
 - [Guía del proyecto](docs/guia-del-proyecto.md): qué es, de dónde salen los datos, cómo llega lo que se publica en la web y el plan.
 - [Normas de ZaraMapa en la app](docs/normas.md): git, código, marca, accesibilidad y datos.
 - [Notificaciones](docs/notificaciones.md): cómo se envía un aviso y qué hay que preparar en Firebase.
+- [Configuración a distancia](docs/configuracion.md): qué se cambia sin reinstalar la app y cómo.
 - [Distribución](docs/distribucion.md): Android por GitHub, Google Play más adelante e iPhone con la web.
 
 ## Qué hay y qué falta
@@ -73,12 +74,13 @@ npm run comprobar    # tipos, lint, formato y tests
 
 Ramas desde `develop`, Conventional Commits en español y PR con squash. El detalle está en las [normas](docs/normas.md).
 
-| Cuándo              | Qué hace GitHub                                                                                                                                                   |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| PR                  | Tipos, lint, formato, tests, título y empaquetado (`ci.yml`)                                                                                                      |
-| Cambio en `develop` | Compila el APK, lo recorre en un Android simulado y lo publica en [pruebas](https://github.com/TechECS/zaramapa-app/releases/tag/pruebas) (`android-pruebas.yml`) |
-| PR fusionado        | Borra su rama, si no se ha seguido trabajando en ella (`borrar-ramas-fusionadas.yml`)                                                                             |
-| A mano              | Envía una notificación a quien se haya apuntado (`enviar-aviso.yml`)                                                                                              |
+| Cuándo                          | Qué hace GitHub                                                                                                                                                   |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PR                              | Tipos, lint, formato, tests, título y empaquetado (`ci.yml`)                                                                                                      |
+| Cambio en `develop`             | Compila el APK, lo recorre en un Android simulado y lo publica en [pruebas](https://github.com/TechECS/zaramapa-app/releases/tag/pruebas) (`android-pruebas.yml`) |
+| Cambio solo en `configuracion/` | Nada: las apps instaladas lo leen del archivo, sin compilar                                                                                                       |
+| PR fusionado                    | Borra su rama, si no se ha seguido trabajando en ella (`borrar-ramas-fusionadas.yml`)                                                                             |
+| A mano                          | Envía una notificación a quien se haya apuntado (`enviar-aviso.yml`)                                                                                              |
 
 El APK de pruebas va firmado con la clave de desarrollo de React Native, que es pública: sirve para probar, no para distribuir. La versión definitiva usará una clave propia guardada en los secretos de GitHub.
 

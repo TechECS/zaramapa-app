@@ -12,7 +12,7 @@ function color(nombre: string): string {
 }
 
 const entorno = process.env.APP_ENTORNO === "produccion" ? "produccion" : "pruebas";
-const { nombre, id, web } = ENTORNOS[entorno];
+const { nombre, id, web, configuracion } = ENTORNOS[entorno];
 const fondo = color(ENTORNOS[entorno].fondo);
 // Datos del proyecto de Firebase. No está en el repositorio: sin él, la app funciona pero no recibe avisos
 const firebase = process.env.GOOGLE_SERVICES_FILE || undefined;
@@ -74,7 +74,7 @@ const config: ExpoConfig = {
     // Comprime las bibliotecas nativas: el APK que se descarga ocupa bastante menos
     ["expo-build-properties", { android: { useLegacyPackaging: true } }],
   ],
-  extra: { entorno, web, notificaciones: !!firebase },
+  extra: { entorno, web, configuracion, notificaciones: !!firebase },
 };
 
 export default config;

@@ -1,5 +1,6 @@
 import type { Capa, ResultadoCapa } from "../dominio/capa";
 import type { CatalogoCapas } from "./catalogoCapas";
+import type { Configuracion } from "../dominio/configuracion";
 import type { Almacen } from "./puertos";
 
 export interface EstadoCapa extends ResultadoCapa {
@@ -17,6 +18,8 @@ export interface EstadoCapas {
 
 interface Preferencias {
   opciones: Record<string, string>;
+  /** Las capas que dejó puestas quien usa la app. Falta si nunca las ha cambiado. */
+  elegidas?: readonly string[];
 }
 
 const CLAVE_PREFERENCIAS = "capas";
@@ -29,6 +32,10 @@ const REINTENTO_MS = 90_000;
 export class GestorCapas {
   private estado: EstadoCapas;
   private opciones: Record<string, string> = {};
+  private elegidas?: readonly string[];
+  /** Ya se ha tocado el mapa: lo que se decida al abrir llega tarde. */
+  private tocado = false;
+  private abierto = false;
   private readonly oyentes = new Set<() => void>();
   private readonly turnos = new Map<string, number>();
   private readonly enCurso = new Map<string, Promise<void>>();
@@ -36,7 +43,8 @@ export class GestorCapas {
   constructor(
     private readonly catalogo: CatalogoCapas,
     private readonly almacen: Almacen,
-    private readonly iniciales: readonly string[],
+    /** Las que se encienden si no se ha elegido otra cosa. */
+    private readonly iniciales: () => Promise<readonly string[]>,
     private readonly ahora: () => number = Date.now,
   ) {
     this.estado = { activas: [], capas: {} };
@@ -49,35 +57,43 @@ export class GestorCapas {
     return () => this.oyentes.delete(oyente);
   };
 
-  /** Enciende siempre las capas iniciales, con las opciones elegidas la última vez (el combustible). */
+  /** Enciende las capas que se eligieron la última vez, con sus opciones (el combustible), o las iniciales. */
   async iniciar(): Promise<void> {
     const guardadas = await this.almacen.leer<Preferencias>(CLAVE_PREFERENCIAS).catch(() => null);
-    this.opciones = guardadas?.opciones ?? {};
-    const activas = this.iniciales.filter((c) => this.catalogo.obtener(c));
-    this.publicar({ activas });
-    await Promise.all(activas.map((clave) => this.asegurar(clave)));
+    this.opciones = { ...guardadas?.opciones, ...this.opciones };
+    this.elegidas ??= guardadas?.elegidas;
+    const alAbrir = this.elegidas ?? (await this.iniciales());
+    this.abierto = true;
+    if (!this.tocado) await this.encender(alAbrir);
   }
 
   async alternar(clave: string): Promise<void> {
     if (!this.catalogo.obtener(clave)) return;
     const encendida = this.estado.activas.includes(clave);
-    this.publicar({
-      activas: encendida
-        ? this.estado.activas.filter((c) => c !== clave)
-        : [...this.estado.activas, clave],
-    });
+    this.elegir(
+      encendida ? this.estado.activas.filter((c) => c !== clave) : [...this.estado.activas, clave],
+    );
     if (!encendida) await this.asegurar(clave);
   }
 
-  /** Deja solo estas capas. */
+  /** Deja solo estas capas, sin recordarlas: las pide un post, no quien usa la app. */
   async mostrarSolo(claves: readonly string[]): Promise<void> {
-    const activas = claves.filter((c) => this.catalogo.obtener(c));
-    this.publicar({ activas });
-    await Promise.all(activas.map((clave) => this.asegurar(clave)));
+    this.tocado = true;
+    await this.encender(claves);
   }
 
   quitarTodas(): void {
-    this.publicar({ activas: [] });
+    this.elegir([]);
+  }
+
+  /**
+   * Aplica la configuración recibida: retira las capas apagadas y, si aún no se ha tocado el mapa, pone las que tocan al
+   * abrir. Puede llegar con la app ya abierta.
+   */
+  async configurar({ alAbrir, apagadas }: Configuracion["capas"]): Promise<void> {
+    this.catalogo.apagar(apagadas);
+    if (this.abierto && !this.tocado) await this.encender(this.elegidas ?? alAbrir);
+    else this.publicar({ activas: this.conocidas(this.estado.activas) });
   }
 
   async elegirOpcion(clave: string, opcion: string): Promise<void> {
@@ -101,6 +117,23 @@ export class GestorCapas {
 
   async refrescarCaducadas(): Promise<void> {
     await Promise.all(this.estado.activas.map((clave) => this.asegurar(clave)));
+  }
+
+  private conocidas(claves: readonly string[]): string[] {
+    return claves.filter((c) => this.catalogo.obtener(c));
+  }
+
+  private async encender(claves: readonly string[]): Promise<void> {
+    const activas = this.conocidas(claves);
+    this.publicar({ activas });
+    await Promise.all(activas.map((clave) => this.asegurar(clave)));
+  }
+
+  private elegir(activas: readonly string[]) {
+    this.tocado = true;
+    this.elegidas = activas;
+    this.publicar({ activas });
+    this.recordar();
   }
 
   private pedir(capa: Capa): Promise<void> {
@@ -137,8 +170,8 @@ export class GestorCapas {
   }
 
   private recordar() {
-    const preferencias: Preferencias = { opciones: this.opciones };
-    // Si no se puede guardar, la app funciona igual: solo no recordará la opción
+    const preferencias: Preferencias = { opciones: this.opciones, elegidas: this.elegidas };
+    // Si no se puede guardar, la app funciona igual: solo no recordará lo elegido
     this.almacen.guardar(CLAVE_PREFERENCIAS, preferencias).catch(() => undefined);
   }
 

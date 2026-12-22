@@ -3,7 +3,8 @@ import type { ClienteHttp, EmisorHttp } from "../aplicacion/puertos";
 const TIEMPO_MAXIMO_MS = 20_000;
 
 export class ClienteFetch implements ClienteHttp, EmisorHttp {
-  constructor(private readonly tiempoMaximo = TIEMPO_MAXIMO_MS) {}
+  /** El tiempo máximo se consulta en cada petición, porque puede cambiar con la app abierta. */
+  constructor(private readonly tiempoMaximo: () => number = () => TIEMPO_MAXIMO_MS) {}
 
   async json<T>(url: string): Promise<T> {
     return this.pedir(
@@ -49,7 +50,7 @@ export class ClienteFetch implements ClienteHttp, EmisorHttp {
     leer: (respuesta: Response) => Promise<T>,
   ): Promise<T> {
     const control = new AbortController();
-    const reloj = setTimeout(() => control.abort(), this.tiempoMaximo);
+    const reloj = setTimeout(() => control.abort(), this.tiempoMaximo());
     try {
       return await leer(await fetch(url, { ...opciones, signal: control.signal }));
     } catch (e) {

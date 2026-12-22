@@ -36,6 +36,11 @@ export interface RepositorioContenido {
   publicado(): Promise<Contenido>;
 }
 
+export interface RepositorioConfiguracion {
+  /** Lo publicado, sin comprobar. */
+  publicada(): Promise<unknown>;
+}
+
 export interface ListaEsperaAlertas {
   apuntar(solicitud: SolicitudAlertas): Promise<void>;
 }

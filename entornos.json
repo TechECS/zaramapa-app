@@ -3,12 +3,14 @@
     "nombre": "ZaraMapa Pruebas",
     "id": "es.zaramapa.app.pruebas",
     "fondo": "amarillo",
-    "web": "https://zgz.techecs.eu"
+    "web": "https://zgz.techecs.eu",
+    "configuracion": "https://raw.githubusercontent.com/TechECS/zaramapa-app/develop/configuracion/pruebas.json"
   },
   "produccion": {
     "nombre": "ZaraMapa",
     "id": "es.zaramapa.app",
     "fondo": "marino",
-    "web": "https://www.zaramapa.es"
+    "web": "https://www.zaramapa.es",
+    "configuracion": "https://raw.githubusercontent.com/TechECS/zaramapa-app/main/configuracion/produccion.json"
   }
 }

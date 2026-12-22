@@ -54,14 +54,15 @@ Desde el proyecto de la app solo se edita `zaramapa-app`. Los demás repositorio
 
 ## Entornos
 
-Hay dos, y no se mezclan. Lo que cambia entre ellos se define solo en `entornos.json`; el resto del código lo lee de ahí y nunca escribe la dirección de un entorno a mano.
+Hay dos, y no se mezclan. Lo que cambia entre ellos se define solo en `entornos.json`; el resto del código lo lee de ahí y nunca escribe la dirección de un entorno a mano. La única excepción son los valores que se cambian sin reinstalar la app, que tienen un archivo por entorno en [`configuracion/`](configuracion.md).
 
-|                             | App de pruebas    | App definitiva    |
-| --------------------------- | ----------------- | ----------------- |
-| Sale de                     | `develop`         | `main`            |
-| Infografías                 | Web de pruebas    | Web de producción |
-| Temas de las notificaciones | `pruebas-…`       | `produccion-…`    |
-| Datos de las capas          | Web de producción | Web de producción |
+|                             | App de pruebas               | App definitiva                  |
+| --------------------------- | ---------------------------- | ------------------------------- |
+| Sale de                     | `develop`                    | `main`                          |
+| Infografías                 | Web de pruebas               | Web de producción               |
+| Temas de las notificaciones | `pruebas-…`                  | `produccion-…`                  |
+| Configuración               | `configuracion/pruebas.json` | `configuracion/produccion.json` |
+| Datos de las capas          | Web de producción            | Web de producción               |
 
 Los datos de las capas son los mismos en las dos porque son datos reales de la ciudad, no contenido en revisión.
 
