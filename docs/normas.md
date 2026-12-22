@@ -9,7 +9,9 @@ Desde el proyecto de la app solo se edita `zaramapa-app`. Los demás repositorio
 ## Git
 
 1. Rama desde `develop` con prefijo `feat/`, `fix/`, `style/`, `docs/`, `ci/` o `chore/`.
-2. Commits en [Conventional Commits](https://www.conventionalcommits.org/es/) y en español: `tipo(ámbito): descripción`. El título del PR es el del commit principal.
+2. Commits en [Conventional Commits](https://www.conventionalcommits.org/es/) y en español: `tipo(ámbito): descripción`. El título del PR es el del commit principal. Son concisos y explican el qué y el porqué.
+   - Van con el nombre y el correo de la persona responsable, sin coautoría ni otra referencia a la IA. Su uso se puede mencionar en la descripción del PR o en el README.
+   - Nada de `amend`, `rebase` ni `push --force` sin que lo confirme antes la persona responsable.
 3. PR contra `develop`, fusionado con squash y con «Comprobar PR» en verde. Antes, `git merge origin/develop` en la rama.
 4. Producción no es un merge: `main` avanza hasta `develop` (`git push origin origin/develop:main`), y solo cuando lo pide o lo confirma la persona responsable. Antes, `git merge-base --is-ancestor origin/main origin/develop` debe pasar sin error; si `main` tiene algo que `develop` no, primero se hace `git merge origin/main` en `develop`.
 5. Un conflicto en un archivo generado o copiado no se resuelve eligiendo una versión: se combina el origen y se vuelve a copiar.
