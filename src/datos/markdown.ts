@@ -1,6 +1,7 @@
 import type { BloqueTexto, Trozo } from "../dominio/infografia";
 
 const TROZO = /\[([^\]]+)\]\(([^)\s]+)\)|\*\*([^*]+)\*\*|(?<=^|[\s(«])\*([^*]+)\*/g;
+const FUENTES = /^fuentes$/i;
 const FIGURA = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/;
 
 /** Los enlaces van con la dirección entera; los que no llevan a una web se quedan en texto. */
@@ -29,9 +30,11 @@ export function leerMarkdown(texto: string, web: string): BloqueTexto[] {
   const bloques: BloqueTexto[] = [];
   let parrafo: string[] = [];
   let puntos: Trozo[][] = [];
+  let enFuentes = false;
   const cerrar = () => {
     if (parrafo.length) bloques.push({ tipo: "parrafo", trozos: leer(parrafo.join(" ")) });
-    if (puntos.length) bloques.push({ tipo: "lista", puntos });
+    if (puntos.length)
+      bloques.push({ tipo: "lista", puntos, ...(enFuentes && { referencias: true }) });
     parrafo = [];
     puntos = [];
   };
@@ -46,6 +49,7 @@ export function leerMarkdown(texto: string, web: string): BloqueTexto[] {
     else if (titulo) {
       cerrar();
       const nivel = titulo[1]!.length === 2 ? 2 : 3;
+      if (nivel === 2) enFuentes = FUENTES.test(titulo[2]!);
       bloques.push({ tipo: "titulo", nivel, trozos: leer(titulo[2]!) });
     } else if (linea.startsWith(">")) {
       cerrar();

@@ -23,6 +23,13 @@ y segunda.
   });
 });
 
+test("solo la lista del apartado Fuentes son referencias", () => {
+  const listas = leerMarkdown("- Uno\n\n## Fuentes\n\n- Dos\n\n## Más\n\n- Tres", WEB).filter(
+    (b) => b.tipo === "lista",
+  );
+  expect(listas.map((b) => b.referencias)).toEqual([undefined, true, undefined]);
+});
+
 test("reconoce negrita, cursiva y enlaces dentro del texto", () => {
   const [bloque] = leerMarkdown(
     "El **30 %** en *Capas*, 2*3*4, [aquí](/x/) y [no](mailto:a).",
