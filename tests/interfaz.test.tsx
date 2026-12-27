@@ -12,6 +12,8 @@ import { GestorNotificaciones } from "../src/aplicacion/gestorNotificaciones";
 import { Publicaciones } from "../src/aplicacion/publicaciones";
 import type { Contenido } from "../src/aplicacion/puertos";
 import { paginaVisor } from "../src/interfaz/componentes/paginaVisor";
+import { destinoEnVideo, paginaVideo } from "../src/interfaz/componentes/paginaVideo";
+import { VideosPost } from "../src/interfaz/componentes/VideosPost";
 import { PantallaPost } from "../src/interfaz/pantallas/PantallaPost";
 import type { Configuracion } from "../src/dominio/configuracion";
 import type { Post } from "../src/dominio/infografia";
@@ -238,6 +240,7 @@ const POST: Post = {
   tema: "Movilidad",
   firma: "",
   cuerpo: [{ tipo: "parrafo", trozos: [{ texto: "El texto del post" }] }],
+  videos: [],
   mapa: { capas: ["zonas"], url: "https://pruebas.example/?capas=zonas" },
 };
 
@@ -331,4 +334,30 @@ test("el visor usa el SVG si lo hay y no deja que un texto se cuele como HTML", 
   expect(paginaVisor(figura)).toContain('alt="&quot;&gt;&lt;script&gt;"');
   const vector = "https://pruebas.example/a.svg";
   expect(paginaVisor({ ...figura, vector })).toContain(`data-vector="${vector}"`);
+});
+
+test("los vídeos del post se abren y se cierran sin salir de la app", async () => {
+  const videos = [{ id: "abcdefghij1", titulo: "Primero" }];
+  const { unmount } = await render(<VideosPost videos={[]} />);
+  expect(screen.queryByText("En vídeo")).toBeNull();
+  await unmount();
+
+  await render(<VideosPost videos={videos} />);
+  expect(screen.getByText("En vídeo")).toBeTruthy();
+  expect(screen.queryByLabelText("Cerrar el vídeo")).toBeNull();
+  await fireEvent.press(screen.getByLabelText("Ver el vídeo: Primero"));
+  await fireEvent.press(screen.getByLabelText("Cerrar el vídeo"));
+  expect(screen.queryByLabelText("Cerrar el vídeo")).toBeNull();
+});
+
+test("el visor de vídeo solo carga el reproductor y abre fuera los enlaces a YouTube", () => {
+  const web = "https://pruebas.example";
+  const pagina = paginaVideo({ id: "abcdefghij1", titulo: '"><script>' });
+  expect(pagina).toContain("https://www.youtube-nocookie.com/embed/abcdefghij1?");
+  expect(pagina).not.toContain("<script>");
+  const destino = (url: string) => destinoEnVideo(url, web);
+  expect(destino(`${web}/`)).toBe("dentro");
+  expect(destino("https://www.youtube-nocookie.com/embed/abcdefghij1?rel=0")).toBe("dentro");
+  expect(destino("https://www.youtube.com/shorts/abcdefghij1")).toBe("fuera");
+  expect(destino("https://otra.example/")).toBe("nada");
 });

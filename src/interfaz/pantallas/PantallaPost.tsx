@@ -7,6 +7,7 @@ import { CuerpoPost } from "../componentes/CuerpoPost";
 import { FiguraAmpliable } from "../componentes/FiguraAmpliable";
 import { Pastilla } from "../componentes/Pastilla";
 import { Texto } from "../componentes/Texto";
+import { VideosPost } from "../componentes/VideosPost";
 import { fechaLarga } from "../fechas";
 import { useServicios } from "../servicios";
 
@@ -19,7 +20,7 @@ interface Props {
 
 export function PantallaPost({ infografia, post, alVerMapa, alVolver }: Props) {
   const { titulo, resumen, fecha, url } = infografia;
-  const { tema, firma, figura, cuerpo, mapa, tiktok } = post;
+  const { tema, firma, figura, cuerpo, mapa, videos, tiktok } = post;
 
   useEffect(() => {
     const oyente = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -42,6 +43,7 @@ export function PantallaPost({ infografia, post, alVerMapa, alVolver }: Props) {
       {!!firma && <Texto variante="nota">{firma}</Texto>}
       {figura && <FiguraAmpliable figura={figura} />}
       {mapa && <BotonMapa mapa={mapa} alVer={alVerMapa} />}
+      <VideosPost videos={videos} />
       <CuerpoPost bloques={cuerpo} />
       <View style={estilos.enlaces}>
         {tiktok && <BotonEnlace icono="image" texto="Vídeo en TikTok" url={tiktok} />}
