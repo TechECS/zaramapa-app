@@ -27,7 +27,8 @@ export type BloqueTexto =
   | { tipo: "titulo"; nivel: 2 | 3; trozos: Trozo[] }
   | { tipo: "parrafo"; trozos: Trozo[] }
   | { tipo: "cita"; trozos: Trozo[] }
-  | { tipo: "lista"; puntos: Trozo[][] }
+  /** `referencias`: las fuentes del final del post, que se leen como una nota. */
+  | { tipo: "lista"; puntos: Trozo[][]; referencias?: true }
   | { tipo: "figura"; figura: Figura };
 
 export interface Encuadre {

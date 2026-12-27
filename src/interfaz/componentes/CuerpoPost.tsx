@@ -1,5 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import type { BloqueTexto } from "../../dominio/infografia";
+import type { BloqueTexto, Trozo } from "../../dominio/infografia";
 import { COLOR } from "../../marca/tema";
 import { FiguraAmpliable } from "./FiguraAmpliable";
 import { Texto } from "./Texto";
@@ -36,21 +36,28 @@ function Bloque({ bloque }: { bloque: BloqueTexto }) {
         </View>
       );
     case "lista":
-      return (
-        <View style={estilos.lista}>
-          {bloque.puntos.map((trozos, i) => (
-            <View key={i} style={estilos.punto}>
-              <View style={estilos.marca} />
-              <Texto style={[estilos.lectura, estilos.textoPunto]}>
-                <TextoRico trozos={trozos} />
-              </Texto>
-            </View>
-          ))}
-        </View>
-      );
+      return <Lista puntos={bloque.puntos} referencias={bloque.referencias} />;
     case "figura":
       return <FiguraAmpliable figura={bloque.figura} />;
   }
+}
+
+function Lista({ puntos, referencias }: { puntos: Trozo[][]; referencias?: boolean }) {
+  return (
+    <View style={estilos.lista}>
+      {puntos.map((trozos, i) => (
+        <View key={i} style={estilos.punto}>
+          <View style={[estilos.marca, referencias && estilos.marcaReferencia]} />
+          <Texto
+            variante={referencias ? "nota" : "cuerpo"}
+            style={[!referencias && estilos.lectura, estilos.textoPunto]}
+          >
+            <TextoRico trozos={trozos} />
+          </Texto>
+        </View>
+      ))}
+    </View>
+  );
 }
 
 const estilos = StyleSheet.create({
@@ -68,4 +75,5 @@ const estilos = StyleSheet.create({
   punto: { flexDirection: "row", gap: 10 },
   marca: { width: 7, height: 7, borderRadius: 4, marginTop: 9, backgroundColor: COLOR.naranja },
   textoPunto: { flex: 1 },
+  marcaReferencia: { width: 5, height: 5, marginTop: 7 },
 });
