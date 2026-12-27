@@ -30,6 +30,7 @@ export type NombreIcono =
   | "pharmacy"
   | "phone"
   | "pin"
+  | "play"
   | "plug"
   | "station"
   | "stop"

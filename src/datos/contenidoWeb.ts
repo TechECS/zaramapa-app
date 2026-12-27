@@ -1,5 +1,5 @@
 import type { ClienteHttp, Contenido, RepositorioContenido } from "../aplicacion/puertos";
-import type { Encuadre, Figura, Infografia, MapaDePost, Post } from "../dominio/infografia";
+import type { Encuadre, Figura, Infografia, MapaDePost, Post, Video } from "../dominio/infografia";
 import { crearCapaExplorar } from "./capas/explorar";
 import { FUENTES } from "./fuentes";
 import { leerMarkdown } from "./markdown";
@@ -17,6 +17,12 @@ function leerEncuadre(vista = ""): Encuadre | undefined {
   return { centro: { lat: lat!, lng: lng! }, zoom: zoom! - DIFERENCIA_ZOOM };
 }
 
+function leerVideo(v: unknown): Video[] {
+  if (!esObjeto(v)) return [];
+  const [id, titulo] = [cadena(v.id), cadena(v.titulo)];
+  return /^[\w-]{11}$/.test(id) && titulo ? [{ id, titulo }] : [];
+}
+
 /** «capas=bizi,motos&vista=41.65,-0.88,13», como en los enlaces al mapa de la web. */
 function leerMapa(texto: string, web: string): MapaDePost | undefined {
   const partes = new Map(texto.split("&").map((p) => p.split("=") as [string, string]));
@@ -24,6 +30,8 @@ function leerMapa(texto: string, web: string): MapaDePost | undefined {
   if (!capas.length) return undefined;
   return { capas, encuadre: leerEncuadre(partes.get("vista")), url: `${web}/?${texto}` };
 }
+
+const lista = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 
 export class ContenidoWeb implements RepositorioContenido {
   constructor(
@@ -37,7 +45,6 @@ export class ContenidoWeb implements RepositorioContenido {
       if (/respondió 404|datos válidos/.test(e.message)) return {} as Objeto;
       throw e;
     });
-    const lista = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
     return {
       infografias: lista(json.infografias)
         .flatMap((v) => this.leerInfografia(v))
@@ -81,6 +88,7 @@ export class ContenidoWeb implements RepositorioContenido {
       figura: this.leerFigura(v.figura),
       cuerpo,
       mapa: leerMapa(cadena(v.mapa), this.web),
+      videos: lista(v.videos).flatMap(leerVideo),
       tiktok: tiktok.startsWith("https://") ? tiktok : undefined,
     };
   }

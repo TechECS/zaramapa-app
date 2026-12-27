@@ -1,5 +1,6 @@
 import type { Figura } from "../../dominio/infografia";
 import { COLOR } from "../../marca/tema";
+import { escapar } from "./html";
 
 const AMPLIACION_MAXIMA = 12;
 const AMPLIACION_DOBLE_TOQUE = 3;
@@ -123,13 +124,6 @@ if (vector) {
   nitida.src = vector;
 }
 `;
-
-const escapar = (texto: string) =>
-  texto
-    .replaceAll("&", "&amp;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
 
 /** Página que enseña una figura a pantalla completa. Es web para poder ampliar los SVG sin que pierdan nitidez. */
 export function paginaVisor({ imagen, vector, descripcion }: Figura): string {

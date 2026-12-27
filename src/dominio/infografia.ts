@@ -16,6 +16,12 @@ export interface Figura {
   proporcion?: number;
 }
 
+/** Vídeo de YouTube. */
+export interface Video {
+  id: string;
+  titulo: string;
+}
+
 /** Partes del texto de un post. La interfaz sabe pintar cada tipo. */
 export type BloqueTexto =
   | { tipo: "titulo"; nivel: 2 | 3; trozos: Trozo[] }
@@ -42,6 +48,8 @@ export interface Post {
   figura?: Figura;
   cuerpo: BloqueTexto[];
   mapa?: MapaDePost;
+  /** Se publican a lo largo del mes: puede no haber ninguno. */
+  videos: Video[];
   tiktok?: string;
 }
 

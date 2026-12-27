@@ -57,9 +57,16 @@ test("lee el post con su figura y el mapa que abre", async () => {
             alt: "Mapa",
             vector: "https://otra.example/a.svg",
           },
+          videos: [
+            { id: "abcdefghij1", titulo: "Primero" },
+            { id: 'x" onload="', titulo: "Id no válido" },
+            { id: "abcdefghij2" },
+            null,
+          ],
           mapa: "capas=bizi,motos&vista=41.65,-0.88,13",
         }),
         infografia({ url: "/infografias/solo-web/" }),
+        infografia({ url: "/infografias/sin-videos/", cuerpo: "Texto." }),
       ],
     },
   });
@@ -72,9 +79,11 @@ test("lee el post con su figura y el mapa que abre", async () => {
       descripcion: "Mapa",
       vector: undefined,
     },
+    videos: [{ id: "abcdefghij1", titulo: "Primero" }],
     mapa: { capas: ["bizi", "motos"], encuadre: { centro: { lat: 41.65, lng: -0.88 }, zoom: 12 } },
   });
   expect(infografias[1]!.post).toBeUndefined();
+  expect(infografias[2]!.post!.videos).toEqual([]);
 });
 
 test("una capa de Explorar trae en los datos el aspecto y la ficha de cada elemento", async () => {

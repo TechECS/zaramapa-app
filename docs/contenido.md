@@ -23,6 +23,7 @@ La app lee un solo archivo, `contenido.json`, de la web de su entorno. Lo genera
       },
       "cuerpo": "Texto en **Markdown**.",
       "mapa": "capas=bizi,aparcabicis&vista=41.6488,-0.8891,13",
+      "videos": [{ "id": "abcdefghijk", "titulo": "Título del vídeo" }],
       "tiktok": "https://www.tiktok.com/…"
     }
   ],
@@ -48,6 +49,7 @@ La app lee un solo archivo, `contenido.json`, de la web de su entorno. Lo genera
 - `figura.imagen` va en PNG o WebP, a unos 1.700 px de ancho: los SVG de la web pesan demasiado para dibujarlos dentro del post. `figura.vector`, opcional, es ese SVG: se usa al ampliar, para leer los detalles sin que pierdan nitidez.
 - `cuerpo` es el Markdown del post: `##`, `###`, listas con `-`, `>`, negrita, cursiva, enlaces e imágenes en una línea propia, `![descripción](ruta "pie")`. El HTML no se muestra.
 - `mapa` es el mismo texto que usa el enlace de la web. Las capas del día a día se piden con la clave de la web. Una que la app no conozca se ignora.
+- `videos`, opcional, son los vídeos de YouTube ya publicados, en orden. Se van añadiendo a lo largo del mes y salen al volver a abrir el post. `id` es el identificador de YouTube, de 11 caracteres; sin él o sin `titulo`, el vídeo se descarta.
 - `capas` va en orden: la primera se dibuja encima.
 
 ## Datos de una capa
